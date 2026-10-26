@@ -510,6 +510,7 @@
   <footer class="credit">
     © 2026 sonarkon ·
     <a href="https://github.com/sonarkon/Kerf-O-Matic-9000" target="_blank" rel="noopener" data-i18n="credit.link"></a> ·
+    <a href="https://ko-fi.com/S7Z228X1UL" target="_blank" rel="noopener" data-i18n="kofi"></a> ·
     <a href="#" id="resetLink" data-i18n="reset"></a> ·
     <span id="version"></span>
   </footer>
@@ -517,7 +518,7 @@
 
 <script>
 // date of the last update; shown in the footer and stored in every saved file
-const VERSION = '2026.10.20';
+const VERSION = '2026.10.26';
 const $ = id => document.getElementById(id);
 const f = v => +v.toFixed(4);              // compact number for SVG output
 const fmt = v => String(+(+v).toFixed(3)); // for filenames / labels
@@ -621,7 +622,7 @@ const STR = {
     'ord.stats': (tr, trz, pct) => `Travel ${tr} m (zigzag ${trz} m) · heat build-up ${pct} % of zigzag`, 'cp.label': 'Cut preview', 'cp.play': 'Play the cut order',
     'openEdges': 'Open edges (no continuous strip top/bottom)', 'border': 'Cut outer border',
     'rotate': 'Rotate output by 90°', 'paramVisible': 'Parameter layer visible',
-    'sec.flex': 'Bendability', 'sec.file': 'File', 'credit.link': 'Source on GitHub (MIT)', 'reset': 'Reset settings', 'reset.confirm': 'Reset all settings to the defaults?',
+    'sec.flex': 'Bendability', 'sec.file': 'File', 'credit.link': 'Source on GitHub (MIT)', 'kofi': '☕ Support on Ko-fi', 'reset': 'Reset settings', 'reset.confirm': 'Reset all settings to the defaults?',
 
     'cr.baseHint': 'These values set the grid. Bands and modulators change each slot within it.',
     'cr.meanderNote': 'Meander is not available in creative mode; Pill is used instead.',
@@ -812,7 +813,7 @@ const STR = {
     'ord.stats': (tr, trz, pct) => `Leerfahrt ${tr} m (Zickzack ${trz} m) · Wärmestau ${pct} % vom Zickzack`, 'cp.label': 'Schnitt-Vorschau', 'cp.play': 'Schnittreihenfolge abspielen',
     'openEdges': 'Ränder offen (kein durchgehender Steg oben/unten)', 'border': 'Außenkontur mitschneiden',
     'rotate': 'Um 90° gedreht ausgeben', 'paramVisible': 'Parameter-Layer sichtbar',
-    'sec.flex': 'Biegbarkeit', 'sec.file': 'Datei', 'credit.link': 'Quellcode auf GitHub (MIT)', 'reset': 'Einstellungen zurücksetzen', 'reset.confirm': 'Alle Einstellungen auf Standard zurücksetzen?',
+    'sec.flex': 'Biegbarkeit', 'sec.file': 'Datei', 'credit.link': 'Quellcode auf GitHub (MIT)', 'kofi': '☕ Auf Ko-fi unterstützen', 'reset': 'Einstellungen zurücksetzen', 'reset.confirm': 'Alle Einstellungen auf Standard zurücksetzen?',
 
     'cr.baseHint': 'Diese Werte legen das Raster fest. Bänder und Modulatoren verändern jeden Schlitz darin.',
     'cr.meanderNote': 'Mäander gibt es im Creative-Modus nicht, stattdessen wird Pille verwendet.',

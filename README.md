@@ -4,6 +4,8 @@ A browser tool for laser-cut kerf bending (living hinge) patterns, made for **cy
 
 **Live:** https://sonarkon.github.io/Kerf-O-Matic-9000/
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S7Z228X1UL)
+
 ![Creative mode with bands and a wave modulator](kerf-o-matic-2d.jpg)
 
 ## Contents
@@ -207,6 +209,12 @@ The footer of the app shows the version – the date of the last update (e.g. *v
 ## Credits
 
 Inspired by [KerfSmith](https://kerfsmith.com/web-app.html).
+
+## Support
+
+If Kerf-O-Matic is useful to you, you can buy me a coffee:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S7Z228X1UL)
 
 ## License
 
