@@ -1,8 +1,8 @@
-![Kerf-O-Matic 9000 – laser-cut living hinges for cylinders and lampshades](readme-banner.png)
+![Kerf-O-Matic – laser-cut living hinges for cylinders and lampshades](readme-banner.png)
 
 A browser tool for laser-cut kerf bending (living hinge) patterns, made for **cylinders and pendant lampshades**. Everything is metric and runs in a single HTML file – no install, no build step, nothing is uploaded.
 
-**Live:** https://sonarkon.github.io/Kerf-O-Matic-9000/
+**Live:** https://sonarkon.github.io/Kerf-O-Matic/
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S7Z228X1UL)
 

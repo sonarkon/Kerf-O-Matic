@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kerf-O-Matic 9000</title>
+<title>Kerf-O-Matic</title>
 <style>
   :root {
     --bg: #f3f1ec; --panel: #ffffff; --text: #1d1b18; --muted: #6b665e;
@@ -509,7 +509,7 @@
 
   <footer class="credit">
     © 2026 sonarkon ·
-    <a href="https://github.com/sonarkon/Kerf-O-Matic-9000" target="_blank" rel="noopener" data-i18n="credit.link"></a> ·
+    <a href="https://github.com/sonarkon/Kerf-O-Matic" target="_blank" rel="noopener" data-i18n="credit.link"></a> ·
     <a href="https://ko-fi.com/S7Z228X1UL" target="_blank" rel="noopener" data-i18n="kofi"></a> ·
     <a href="#" id="resetLink" data-i18n="reset"></a> ·
     <span id="version"></span>
@@ -518,7 +518,7 @@
 
 <script>
 // date of the last update; shown in the footer and stored in every saved file
-const VERSION = '2026.10.26';
+const VERSION = '2026.11.29';
 const $ = id => document.getElementById(id);
 const f = v => +v.toFixed(4);              // compact number for SVG output
 const fmt = v => String(+(+v).toFixed(3)); // for filenames / labels
@@ -529,7 +529,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 // ---------------------------------------------------------------- i18n
 const STR = {
   en: {
-    'title': 'Kerf-O-Matic 9000',
+    'title': 'Kerf-O-Matic',
     'project': 'Project name', 'project.ph': 'Project name (optional)',
     'mode.aria': 'Mode', 'mode.pattern': 'Simple', 'mode.creative': 'Creative', 'mode.test': 'Test Pattern', 'mode.mount': 'Lamp',
     'load': 'Load',
@@ -717,10 +717,10 @@ const STR = {
     'pl.band': (i, s, h, w, l) => `Band ${i}: ${s}, height ${h}, W ${w} / L ${l} mm`,
     'pl.mod': (i, txt) => `Modulator ${i}: ${txt}`,
     'pl.flex': (e, st, d, b) => `Flex (guide value) at ${bendDeg(b)}°: ε ≈ ${e} % (${st}) · Min inner Ø ≈ ${d} mm`,
-    'pl.footer': (n, d) => `Cuts: ${n} · Created: ${d} · Kerf-O-Matic 9000 v${VERSION}`
+    'pl.footer': (n, d) => `Cuts: ${n} · Created: ${d} · Kerf-O-Matic v${VERSION}`
   },
   de: {
-    'title': 'Kerf-O-Matic 9000',
+    'title': 'Kerf-O-Matic',
     'project': 'Projektname', 'project.ph': 'Projektname (optional)',
     'mode.aria': 'Modus', 'mode.pattern': 'Simple', 'mode.creative': 'Creative', 'mode.test': 'Test Pattern', 'mode.mount': 'Lamp',
     'load': 'Laden',
@@ -908,7 +908,7 @@ const STR = {
     'pl.band': (i, s, h, w, l) => `Band ${i}: ${s}, Höhe ${h}, B ${w} / L ${l} mm`,
     'pl.mod': (i, txt) => `Modulator ${i}: ${txt}`,
     'pl.flex': (e, st, d, b) => `Flex (Richtwert) bei ${bendDeg(b)}°: ε ≈ ${e} % (${st}) · Min-Ø innen ≈ ${d} mm`,
-    'pl.footer': (n, d) => `Schnitte: ${n} · Erstellt: ${d} · Kerf-O-Matic 9000 v${VERSION}`
+    'pl.footer': (n, d) => `Schnitte: ${n} · Erstellt: ${d} · Kerf-O-Matic v${VERSION}`
   }
 };
 let lang = 'en';
@@ -3116,7 +3116,7 @@ function drawSnap(camera, w, h) {
 }
 // ---- share link: the parameters, deflated and base64url-encoded in the URL hash,
 // so a QR code on the drawing opens the lamp in the web app
-const APP_URL = 'https://sonarkon.github.io/Kerf-O-Matic-9000/';
+const APP_URL = 'https://sonarkon.github.io/Kerf-O-Matic/';
 const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function shareUrl(p) {
@@ -3524,7 +3524,7 @@ function drawingSvg(p, doc, url) {
   }
   // footer in short lines, left of the QR code
   [[t('dr.paper', paper, PAPER[paper][0], PAPER[paper][1]), '#444'], [t('dr.print'), '#444'], [t('dr.units'), '#444'],
-   [new Date().toISOString().slice(0, 10), '#666'], [`Kerf-O-Matic 9000 v${VERSION}`, '#666'], ['github.com/sonarkon/Kerf-O-Matic-9000', '#666', 10]]
+   [new Date().toISOString().slice(0, 10), '#666'], [`Kerf-O-Matic v${VERSION}`, '#666'], ['github.com/sonarkon/Kerf-O-Matic', '#666', 10]]
     .forEach(([txt, c, fs = 11], i, a) => out.push(`<text x="${tb.x + 16}" y="${tb.y + tb.h - 14 - (a.length - 1 - i) * 15}" font-size="${fs}" fill="${c}">${esc(txt)}</text>`));
   out.push('</svg>');
   return out.join('');
@@ -4960,7 +4960,7 @@ function buildAssembly(p, doc) {
 function stlBytes(tris) {
   const count = tris.length / 9;
   const buf = new ArrayBuffer(84 + count * 50), dv = new DataView(buf);
-  const head = 'Kerf-O-Matic 9000 STL, units mm';
+  const head = 'Kerf-O-Matic STL, units mm';
   for (let i = 0; i < head.length; i++) dv.setUint8(i, head.charCodeAt(i));
   dv.setUint32(80, count, true);
   let o = 84;
@@ -5013,7 +5013,7 @@ function objText(tris, name, params) {
     return i;
   };
   for (let k = 0; k < tris.length; k += 9) faces.push(`f ${id(k)} ${id(k + 3)} ${id(k + 6)}`);
-  return `# Kerf-O-Matic 9000 OBJ, units mm\n# kerf-params: ${params}\no ${name}\n${verts.join('\n')}\n${faces.join('\n')}\n`;
+  return `# Kerf-O-Matic OBJ, units mm\n# kerf-params: ${params}\no ${name}\n${verts.join('\n')}\n${faces.join('\n')}\n`;
 }
 
 $('loadBtn').onclick = () => $('loadFile').click();
