@@ -166,10 +166,11 @@ Sources:
 4. Torsion design of lattice hinges (acrylic data from MatWeb, 60 % of the torsional yield stress for repeated bending): [DefProc](http://marksabino.com/defproc/blog/2011/laser-cut-lattice-living-hinges/)
 5. MDF datasheets (EN 622-5 minimum values for thin boards: 23 N/mm², 2700 N/mm²): [Kastamonu MEDEPAN](https://www.kastamonuentegre.com/uploads/2023/01/004-ts-eng-001-2-medepan-technical-specifications.pdf), [Swiss Krono](https://www.swisskrono.com/pl-en/products/interiors/mdf-boards/technical-data/), [Pfleiderer](https://www.pfleiderer.com/file_pim/Dokumente/technical-data-styleboard-mdf-plus-im0016459.pdf)
 6. PETG sheet datasheet: [Vivak (Exolon Group, 2022)](https://www.materialfactory.de/_upl/_artikel/petg_vivak_datenblatt.pdf) – strain at yield 4 %, elongation at break > 35 %, E 2020 MPa, Vicat 80 °C, max. service temperature 65 °C
+7. Fire behaviour of PLEXIGLAS (B2 to DIN 4102, class E to EN 13501): [Röhm, Brandverhalten](https://www.materialfactory.de/_upl/_artikel/211_10_de_das_brandverhalten_von_plexiglas-7.pdf)
 
 **Own materials:** *Duplicate to edit* copies the selected material; you can then rename it and set your own limits – ideally calibrated with a few [test strips](#test-pattern): bend each strip to a known diameter and note where it starts to crack. Own materials are kept in the browser and saved with every design, so a loaded SVG/OBJ/PNG brings its material along.
 
-**PETG** melts more easily than acrylic under a CO₂ laser: cut fast in 2–3 passes at medium power rather than one slow pass, and spread the heat with the cut order (e.g. *Columns in 3 groups*). In a lamp it is only good up to about 65 °C – use LED bulbs.
+**PETG** melts more easily than acrylic under a CO₂ laser: cut fast in 2–3 passes at medium power rather than one slow pass, and spread the heat with the cut order (e.g. *Columns in 3 groups*). In a lamp it is only good up to about 65 °C – use LED bulbs. Fire class: the Vivak PETG sheet the limits come from is **B1** (DIN 4102, flame-retardant, 0.6–12 mm⁶), while standard acrylic is B2 (normally flammable⁷) – worth knowing for lamps in public spaces; check the datasheet of the sheet you buy.
 
 ## Export and files
 
