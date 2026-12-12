@@ -470,6 +470,7 @@
         <option value="none" data-i18n="ord.none" selected></option>
         <option value="zigzag" data-i18n="ord.zigzag"></option>
         <option value="skip" data-i18n="ord.skip"></option>
+        <option value="skip3" data-i18n="ord.skip3"></option>
         <option value="spread" data-i18n="ord.spread"></option>
       </select></label>
       <div class="desc warn" id="orderHint" data-modes="pattern creative test mount" data-i18n="ord.hint"></div>
@@ -518,7 +519,7 @@
 
 <script>
 // date of the last update; shown in the footer and stored in every saved file
-const VERSION = '2026.11.29';
+const VERSION = '2026.12.12';
 const $ = id => document.getElementById(id);
 const f = v => +v.toFixed(4);              // compact number for SVG output
 const fmt = v => String(+(+v).toFixed(3)); // for filenames / labels
@@ -548,7 +549,7 @@ const STR = {
     'mt.info': (di, d, hole) => `<b>Cylinder</b> inner Ø ${di} mm<br><b>Parts</b> Ø ${d} mm · socket hole Ø ${hole} mm`,
     'mt.from': m => `Cylinder and pattern come from the ${m} mode.`,
     'mt.bad': d => `Ring, hub and socket hole do not fit into the part – they need an inner Ø of at least ${d} mm. Make the shade wider, the ring or hub narrower or the hole smaller. Until then the spider is drawn without openings.`,
-    'mt.led': 'Use LED bulbs: acrylic softens at about 80 °C.',
+    'mt.led': (m, c) => `Use LED bulbs: ${m} softens from about ${c} °C.`,
     'mt.flexWarn': 'The shade is borderline for this diameter – it may crack over time. Cut a test strip first or make the pattern softer in Simple/Creative.',
     'mt.flexBad': 'The shade is bent too far for this diameter and will probably crack. Make the pattern softer in Simple/Creative (longer slots, smaller gaps, thinner material) or choose a larger diameter.',
     'lbl.top': 'TOP', 'lbl.bottom': 'BOTTOM',
@@ -618,7 +619,7 @@ const STR = {
     'png.board': (w, h, seam) => `The design also changes across the board: the whole board, ${w} × ${h} mm${seam ? ', seamless around' : ' – turn on Seamless for a seamless repeat'}.`,
     'png.na': 'PNG textures are available in Simple and Creative mode.',
     'ord.none': 'None (laser software decides)', 'ord.hint': 'To cut in this order, turn off path optimization in your laser software (LightBurn: Optimization Settings → Optimize Cut Path).',
-    'ord.zigzag': 'Zigzag', 'ord.skip': 'Every other column first', 'ord.spread': 'Spread out', 'ord.bal': 'Priority', 'ord.bal.cool': 'Coolest (more travel)', 'ord.bal.mid': 'Balanced', 'ord.bal.short': 'Short travel',
+    'ord.zigzag': 'Zigzag', 'ord.skip': 'Columns in 2 groups', 'ord.skip3': 'Columns in 3 groups', 'ord.spread': 'Spread out', 'ord.bal': 'Priority', 'ord.bal.cool': 'Coolest (more travel)', 'ord.bal.mid': 'Balanced', 'ord.bal.short': 'Short travel',
     'ord.stats': (tr, trz, pct) => `Travel ${tr} m (zigzag ${trz} m) · heat build-up ${pct} % of zigzag`, 'cp.label': 'Cut preview', 'cp.play': 'Play the cut order',
     'openEdges': 'Open edges (no continuous strip top/bottom)', 'border': 'Cut outer border',
     'rotate': 'Rotate output by 90°', 'paramVisible': 'Parameter layer visible',
@@ -662,7 +663,7 @@ const STR = {
     'shape.Wave': 'S-slot', 'desc.Wave': 'Constant-width S-shaped slot with round ends, made of exact arcs. Slot width = overall width, the cut itself is 40 % of it.',
     'shape.Cross': 'Cross', 'desc.Cross': '+ shape, bends in two directions',
 
-    'mat.pmma': 'Acrylic (PMMA)', 'mat.plywood': 'Plywood', 'mat.mdf': 'MDF',
+    'mat.pmma': 'Acrylic (PMMA)', 'mat.petg': 'PETG', 'mat.plywood': 'Plywood', 'mat.mdf': 'MDF', 'mat.petgLaser': 'PETG melts more easily than acrylic: cut fast in 2–3 passes at medium power instead of one slow pass, and spread the heat with the cut order (e.g. Columns in 3 groups).',
     'mat.name': 'Material name', 'mat.ok': 'Good up to ε (%)', 'mat.max': 'Max ε (%)',
     'mat.dup': 'Duplicate to edit', 'mat.del': 'Delete', 'mat.own': 'own',
     'mat.hintPreset': 'Strain limits are guide values derived from material data (strain at break, crazing) – not tested on hinges; sources in the README.',
@@ -739,7 +740,7 @@ const STR = {
     'mt.info': (di, d, hole) => `<b>Zylinder</b> innen Ø ${di} mm<br><b>Teile</b> Ø ${d} mm · Fassungsloch Ø ${hole} mm`,
     'mt.from': m => `Zylinder und Muster kommen aus dem Modus ${m}.`,
     'mt.bad': d => `Ring, Nabe und Fassungsloch passen nicht ins Teil – sie brauchen mindestens Ø ${d} mm innen. Schirm breiter, Ring oder Nabe schmaler oder Loch kleiner machen. Bis dahin wird die Spinne ohne Öffnungen gezeichnet.`,
-    'mt.led': 'LED-Leuchtmittel verwenden: Acryl wird ab etwa 80 °C weich.',
+    'mt.led': (m, c) => `LED-Leuchtmittel verwenden: ${m} wird ab etwa ${c} °C weich.`,
     'mt.flexWarn': 'Der Schirm ist bei diesem Durchmesser grenzwertig und kann mit der Zeit reißen. Vorher einen Teststreifen schneiden oder das Muster in Simple/Creative weicher machen.',
     'mt.flexBad': 'Der Schirm wird für diesen Durchmesser zu stark gebogen und reißt wahrscheinlich. Muster in Simple/Creative weicher machen (längere Schlitze, kleinere Stege, dünneres Material) oder einen größeren Durchmesser wählen.',
     'lbl.top': 'OBEN', 'lbl.bottom': 'UNTEN',
@@ -809,7 +810,7 @@ const STR = {
     'png.board': (w, h, seam) => `Der Entwurf ändert sich auch quer: die ganze Platte, ${w} × ${h} mm${seam ? ', rundherum nahtlos' : ' – für nahtlose Wiederholung Seamless einschalten'}.`,
     'png.na': 'PNG-Texturen gibt es im Simple- und Creative-Modus.',
     'ord.none': 'Keine (Laser-Software entscheidet)', 'ord.hint': 'Damit in dieser Reihenfolge geschnitten wird, die Pfadoptimierung der Laser-Software ausschalten (LightBurn: Optimization Settings → Optimize Cut Path).',
-    'ord.zigzag': 'Zickzack', 'ord.skip': 'Jede 2. Spalte zuerst', 'ord.spread': 'Verteilt', 'ord.bal': 'Vorrang', 'ord.bal.cool': 'Möglichst kühl (mehr Leerfahrt)', 'ord.bal.mid': 'Ausgewogen', 'ord.bal.short': 'Kurze Wege',
+    'ord.zigzag': 'Zickzack', 'ord.skip': 'Spalten in 2 Gruppen', 'ord.skip3': 'Spalten in 3 Gruppen', 'ord.spread': 'Verteilt', 'ord.bal': 'Vorrang', 'ord.bal.cool': 'Möglichst kühl (mehr Leerfahrt)', 'ord.bal.mid': 'Ausgewogen', 'ord.bal.short': 'Kurze Wege',
     'ord.stats': (tr, trz, pct) => `Leerfahrt ${tr} m (Zickzack ${trz} m) · Wärmestau ${pct} % vom Zickzack`, 'cp.label': 'Schnitt-Vorschau', 'cp.play': 'Schnittreihenfolge abspielen',
     'openEdges': 'Ränder offen (kein durchgehender Steg oben/unten)', 'border': 'Außenkontur mitschneiden',
     'rotate': 'Um 90° gedreht ausgeben', 'paramVisible': 'Parameter-Layer sichtbar',
@@ -853,7 +854,7 @@ const STR = {
     'shape.Wave': 'S-Schlitz', 'desc.Wave': 'Gleich breiter, S-förmiger Schlitz mit runden Enden aus exakten Kreisbögen. Schlitzbreite = Gesamtbreite, der Schnitt selbst ist 40 % davon.',
     'shape.Cross': 'Kreuz', 'desc.Cross': '+-Form, biegt in zwei Richtungen',
 
-    'mat.pmma': 'Acryl (PMMA)', 'mat.plywood': 'Sperrholz', 'mat.mdf': 'MDF',
+    'mat.pmma': 'Acryl (PMMA)', 'mat.petg': 'PETG', 'mat.plywood': 'Sperrholz', 'mat.mdf': 'MDF', 'mat.petgLaser': 'PETG schmilzt leichter als Acryl: lieber schnell in 2–3 Durchgängen mit mittlerer Leistung schneiden statt in einem langsamen, und die Wärme über die Schnittreihenfolge verteilen (z. B. Spalten in 3 Gruppen).',
     'mat.name': 'Materialname', 'mat.ok': 'Gut bis ε (%)', 'mat.max': 'Max ε (%)',
     'mat.dup': 'Zum Bearbeiten duplizieren', 'mat.del': 'Löschen', 'mat.own': 'eigen',
     'mat.hintPreset': 'Die Dehnungsgrenzen sind Richtwerte aus Materialdaten (Bruchdehnung, Rissbildung) – nicht an Hinges geprüft; Quellen in der README.',
@@ -1021,7 +1022,8 @@ const SLOT_SHAPES = Object.keys(SHAPES).filter(k => !SHAPES[k].meander);
 // Allowed tensile strain ε (%) for the flex estimate: "ok" = permanent bend
 // without stress cracks/creep, "max" = short-term limit. Rough guide values.
 const MATERIALS = {
-  pmma:    { ok: 0.8, max: 1.5, color: 0xf3efe6, opacity: 0.6, plastic: true },
+  pmma:    { ok: 0.8, max: 1.5, color: 0xf3efe6, opacity: 0.6, plastic: true, soft: 80 },
+  petg:    { ok: 1.5, max: 2.5, color: 0xedf3f0, opacity: 0.55, plastic: true, soft: 65 },
   plywood: { ok: 0.5, max: 0.8, color: 0xd8b98a, opacity: 1 },
   mdf:     { ok: 0.4, max: 0.8, color: 0xa98563, opacity: 1 }
 };
@@ -1129,8 +1131,6 @@ function writeParams(p) {
 // It becomes a linear modulator (the column grid stays fixed, so a changing
 // horizontal gap is expressed as a changing slot width).
 function migrate(p) {
-  // PETG was a built-in material earlier (it does not laser-cut well): such designs load as acrylic
-  if (p.material === 'petg') p = { ...p, material: 'pmma' };
   if (!p.gradParam || p.gradParam === 'off' || p.creative) return p;
   const m = { ...newMod(p), source: 'linear', angle: 0, mirror: p.gradProfile === 'center' };
   if (p.gradParam === 'slotH') Object.assign(m, { target: 'slotH', from: p.slotH, to: p.gradEnd });
@@ -1461,14 +1461,16 @@ function generate(p, w, h, x0, x1, slotFn) {
 }
 
 // Zigzag through the columns (alternating direction) to keep travel short.
-// "skip" cuts every other column first so heat can spread before the neighbour is cut.
+// "skip" / "skip3" cut the columns in 2 or 3 groups (1, 3, 5 … then 2, 4, 6 …), so a
+// column's neighbours are cut a whole pass later and the heat can spread meanwhile.
 // "spread" jumps across the whole field (see spreadCuts).
 function orderCuts(columns, mode, balance) {
   if (mode === 'spread') return spreadCuts(columns.flat(), balance);
   // none: column by column, top to bottom – the laser software decides the real order
   if (mode === 'none') return columns.flatMap(col => [...col].sort((a, b) => a.y - b.y).flatMap(c => c.els));
   const idx = columns.map((_, i) => i);
-  const seq = mode === 'skip' ? [...idx.filter(i => i % 2 === 0), ...idx.filter(i => i % 2)] : idx;
+  const groups = mode === 'skip3' ? 3 : mode === 'skip' ? 2 : 1, seq = [];
+  for (let g = 0; g < groups; g++) seq.push(...idx.filter(i => i % groups === g));
   const out = [];
   seq.forEach((ci, n) => {
     const col = [...columns[ci]].sort((a, b) => a.y - b.y);
@@ -3019,13 +3021,14 @@ function render() {
   if (document.activeElement !== $('matOk')) $('matOk').value = mat.ok;
   if (document.activeElement !== $('matMax')) $('matMax').value = mat.max;
   if (document.activeElement !== $('matName')) $('matName').value = mat.custom ? mat.name : '';
-  $('matHint').textContent = mat.custom ? t('mat.hintCustom', t('mat.' + mat.base)) : t('mat.hintPreset');
+  $('matHint').textContent = (mat.custom ? t('mat.hintCustom', t('mat.' + mat.base)) : t('mat.hintPreset')) + (mat.base === 'petg' ? ' ' + t('mat.petgLaser') : '');
   $('jointSize').disabled = p.joint === 'none' || p.joint === 'pattern';
   const fixes = p.mountParts.map(q => partFix(p, q)), anyTabs = fixes.some(x => x === 'tabs' || x === 'through');
   $('tabsNote').hidden = !anyTabs || !['pattern', 'creative'].includes(p.mode);
   $('marksRow').hidden = p.mode !== 'mount' || !p.mountParts.some((q, i) => q.offset > 0 && fixes[i] !== 'through');
   $('diffRow').hidden = $('diffSizes').hidden = p.mode !== 'mount' || !p.diffuser;
-  $('balRow').hidden = $('balInfo').hidden = p.order !== 'spread';
+  $('balRow').hidden = p.order !== 'spread';
+  $('balInfo').hidden = !['spread', 'skip', 'skip3'].includes(p.order);   // travel and heat compared with the zigzag
   $('orderHint').hidden = p.order === 'none' || !['pattern', 'creative', 'test', 'mount'].includes(p.mode);
   document.querySelectorAll('[data-diff]').forEach(el => { el.hidden = !p.diffuser; });
   document.querySelectorAll('[data-tabs]').forEach(el => { el.hidden = !anyTabs; });
@@ -3914,7 +3917,7 @@ function styleMaterial(m, p, lampOn, flexOn) {
   m.opacity = op;
   m.depthWrite = op >= 1;
   m.roughness = op < 1 ? 0.25 : 0.55;
-  m.emissive.setHex(lampOn && p.material === 'pmma' ? 0x3a2410 : 0x000000);
+  m.emissive.setHex(lampOn && matOf(p).plastic ? 0x3a2410 : 0x000000);
 }
 function apply3dScene(p, doc, refit) {
   if (!three.parts.length) return;
@@ -4201,7 +4204,7 @@ function renderInfo(p, doc) {
       html += fixHtml(p, fs);
       if (fs.facet) html += `<p class="warn">${esc(t('fi.tabSolid', fs.facet.toFixed(1)))}</p>`;
     } else if (fs.text) html += `<p class="warn">${esc(fs.text)}</p>`;
-    if (mat.plastic) html += `<p class="warn">${esc(t('mt.led'))}</p>`;
+    if (mat.plastic) html += `<p class="warn">${esc(t('mt.led', mat.name, mat.soft || 80))}</p>`;
     const plan = doc.mount.diffuser;
     if (plan) {
       if (!plan.ok) html += `<p class="warn">${esc(t('df.few'))}</p>`;
