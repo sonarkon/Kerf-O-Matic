@@ -69,6 +69,7 @@ Everything from Simple, plus per-slot variation on the same grid, so the shade s
 - Strips that vary one value (horizontal gap, slot length, vertical gap or slot width) from *From* to *To*; *Count* can also be 1.
 - Each strip is engraved with the varied value, all slot values (`Pill L 20 W 2 Gap V 4 H 2`) and the project name – lines shrink to fit, and wrap on short strips.
 - The panel lists the smallest inner diameter per strip that should stay within the material's “good” range.
+- **Calibrate the material:** bend every strip around smaller and smaller round objects and enter the inner Ø at which it cracked, turned white or stayed bent (or *held*). The app turns that into strains with the same estimate it uses everywhere: *max* is 90 % of the weakest strip's strain, *good* 60 %. *Save as my material* stores the limits as an own material, so bendability and **Optimize** work with your sheet and laser instead of datasheet values. At least 3 failed strips are recommended; the app warns if there are fewer or if they disagree by more than 1.5×. Measurements stay in the browser.
 
 ### Lamp
 
@@ -175,7 +176,7 @@ Sources:
 9. Acrylic in one pass and with little air: [Trotec, material handling acrylic](https://www.troteclaser.com/en/helpcenter/materials/material-usage-hints/material-handling-acrylic)
 10. PETG cutting speeds: BRM Lasers' values as listed by [EngraveSettings](https://engravesettings.com/material/plastic-petg/) (e.g. 3 mm: 16 mm/s at 80 W, 18 mm/s at 100 W, 24 mm/s at 150 W, 70–80 % power); same range, one pass and strong air: [HF Laser](https://www.hflaser.com/perfect-laser-settings-for-cutting-acrylic-petg-more-cheat-sheet.html) (3 mm: 15 mm/s with 40–60 W)
 
-**Own materials:** *Duplicate to edit* copies the selected material; you can then rename it and set your own limits – ideally calibrated with a few [test strips](#test-pattern): bend each strip to a known diameter and note where it starts to crack. Own materials are kept in the browser and saved with every design, so a loaded SVG/OBJ/PNG brings its material along.
+**Own materials:** *Duplicate to edit* copies the selected material; you can then rename it and set your own limits – ideally by [calibrating with test strips](#test-pattern). Own materials are kept in the browser and saved with every design, so a loaded SVG/OBJ/PNG brings its material along.
 
 **PETG** melts and strings more easily than acrylic under a CO₂ laser: cut it in one quick pass (the edge stays slightly frosted¹⁰) and spread the heat with the cut order (e.g. *Columns in 3 groups*); if narrow bridges melt together, try 2 passes at about twice the speed. In a lamp it is only good up to about 65 °C – use LED bulbs. Fire class: the Vivak PETG sheet the limits come from is **B1** (DIN 4102, flame-retardant, 0.6–12 mm⁶), while standard acrylic is B2 (normally flammable⁷) – worth knowing for lamps in public spaces; check the datasheet of the sheet you buy.
 

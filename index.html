@@ -171,6 +171,11 @@
   .info td { padding: 1px 4px 1px 0; }
   .info p { margin: 6px 0 0; }
   .info .fine { font-size: 11px; opacity: .8; }
+  .cal { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .cal th { text-align: left; font-weight: 400; padding: 0 4px 4px 0; }
+  .cal td { padding: 2px 6px 2px 0; } .cal td:last-child, .cal th:last-child { padding-right: 0; }
+  .cal td:first-child { white-space: nowrap; color: var(--text); font-variant-numeric: tabular-nums; }
+  .cal td:nth-child(2) { width: 34%; } .cal td:nth-child(3) { width: 40%; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 11px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -415,7 +420,7 @@
       <label><span data-i18n="testTo"></span><input type="number" id="testTo" value="3" min="0" step="0.1"></label>
       <label><span data-i18n="testCount"></span><input type="number" id="testCount" value="5" min="1" max="30" step="1"></label>
       <label><span data-i18n="testSize"></span>
-        <span style="display:flex;gap:4px"><input type="number" id="testW" value="80" min="10" step="1"><input type="number" id="testH" value="40" min="5" step="1"></span>
+        <span style="display:flex;gap:4px"><input type="number" id="testW" value="80" min="10" step="1"><input type="number" id="testH" value="60" min="5" step="1"></span>
       </label>
     </div>
     <div class="desc" data-i18n="testDesc"></div>
@@ -546,6 +551,18 @@
   <section>
     <h2 id="flexHead" data-i18n="sec.flex"></h2>
     <div class="info" id="flexInfo"></div>
+  </section>
+
+  <section data-modes="test">
+    <h2 data-i18n="sec.cal"></h2>
+    <div class="desc" data-i18n="cal.how"></div>
+    <table class="cal" id="calRows"></table>
+    <div class="info" id="calOut" style="margin-top:8px" aria-live="polite"></div>
+    <div id="calSave" hidden>
+      <label style="margin-top:8px"><span data-i18n="cal.name"></span><input type="text" id="calName" maxlength="40" data-nomain></label>
+      <button type="button" class="fixbtn" id="calBtn"></button>
+    </div>
+    <details class="tips"><summary data-i18n="cal.tips"></summary><p data-i18n="cal.tip1"></p><p data-i18n="cal.tip2"></p><p data-i18n="cal.tip3"></p></details>
   </section>
 
   <section>
@@ -740,6 +757,17 @@ const STR = {
     'fix.done': c => `Adjusted: ${c}.`,
     'fix.none': d => `Not reachable by adjusting the slots (up to half the board height, vertical gap down to 1.5 mm). With the softest pattern found it is good from inner Ø ${d} mm – choose a larger diameter, thinner material or narrower bridges.`,
     'undo': 'Undo (Ctrl/Cmd + Z)', 'redo': 'Redo (Ctrl/Cmd + Shift + Z)',
+    'sec.cal': 'Calibrate the material', 'cal.how': 'Bend every strip around smaller and smaller round objects. Enter the inner Ø at which it cracked, turned white or stayed bent.',
+    'cal.d': 'Inner Ø (mm)', 'cal.res': 'Result', 'cal.broke': 'failed', 'cal.held': 'held', 'cal.empty': 'No results yet. The grey numbers show where the strips should fail with the present limits.',
+    'cal.ok': 'Good up to', 'cal.max': 'Max', 'cal.now': x => `now ${x}`, 'cal.from': x => `The weakest strip failed at ε ≈ ${x}. Max is 90 % of that, good is 60 %.`,
+    'cal.fromHeld': x => `No strip failed; the tightest bend held ε ≈ ${x}. The real limit is higher – bend further to find it.`,
+    'cal.stiff': (n, all) => `${n} of ${all} strips will not bend: too few slots interlock.`, 'cal.tall': h => `Make the strips ${h} mm high`,
+    'cal.few': n => `${n === 0 ? 'No' : n} failed ${n === 1 ? 'strip' : 'strips'} so far – with at least 3 the limits become reliable.`,
+    'cal.spread': x => `The strips differ by a factor of ${x}. Check the measured diameters, or cut the set again.`,
+    'cal.name': 'Material name', 'cal.save': 'Save as my material', 'cal.update': 'Update this material', 'cal.tested': 'tested', 'cal.saved': x => `Saved: “${x}” is now used for bendability and Optimize.`,
+    'cal.tips': 'How to test', 'cal.tip1': 'Use bottles, cans, pipes or cups and measure their diameter – that is the inner Ø. Bend slowly and evenly, with the slots parallel to the object, from large to small.',
+    'cal.tip2': 'Cut at least 3 strips with the same material, thickness and laser settings as the final piece. Wear eye protection: acrylic splinters.',
+    'cal.tip3': 'Lamps stay bent for years. The 60 % for “good” leaves room for that, but leave a strip bent for a few days if you want to be sure.',
     'sec.sheet': 'Sheet', 'sh.w': 'Width (mm)', 'sh.h': 'Height (mm)', 'sh.nest': 'Arrange on the sheet', 'sh.copies': 'Copies (0 = max.)', 'sh.bed': 'Laser bed', 'sh.bedW': 'Bed width (mm)', 'sh.bedH': 'Bed height (mm)',
     'sh.bed.d': 'The largest area your laser can cut. Sheet and bed are kept in this browser, not in the design.',
     'sh.fits': s => `Fits: ${s}.`, 'sh.turn': s => `${s} only fits turned by 90°.`, 'sh.turnDo': 'Turn it', 'sh.big': s => `${s} does not fit in one piece.`, 'sh.nestDo': 'Arrange the parts',
@@ -948,6 +976,17 @@ const STR = {
     'fix.done': c => `Angepasst: ${c}.`,
     'fix.none': d => `Mit den Schlitzen allein nicht erreichbar (höchstens halbe Plattenhöhe, vertikaler Abstand bis 1,5 mm). Mit dem weichsten gefundenen Muster ist es ab Innen-Ø ${d} mm gut – größeren Durchmesser, dünneres Material oder schmalere Stege wählen.`,
     'undo': 'Rückgängig (Strg/Cmd + Z)', 'redo': 'Wiederholen (Strg/Cmd + Umschalt + Z)',
+    'sec.cal': 'Material kalibrieren', 'cal.how': 'Jeden Streifen um immer kleinere runde Gegenstände biegen. Den Innen-Ø eintragen, bei dem er gerissen, weiß angelaufen oder krumm geblieben ist.',
+    'cal.d': 'Innen-Ø (mm)', 'cal.res': 'Ergebnis', 'cal.broke': 'versagt', 'cal.held': 'gehalten', 'cal.empty': 'Noch keine Ergebnisse. Die grauen Zahlen zeigen, wo die Streifen mit den jetzigen Grenzen versagen müssten.',
+    'cal.ok': 'Gut bis', 'cal.max': 'Max', 'cal.now': x => `bisher ${x}`, 'cal.from': x => `Der schwächste Streifen versagte bei ε ≈ ${x}. Max sind 90 % davon, gut sind 60 %.`,
+    'cal.fromHeld': x => `Kein Streifen hat versagt, die engste Biegung hielt ε ≈ ${x}. Die echte Grenze liegt höher – weiter biegen, um sie zu finden.`,
+    'cal.stiff': (n, all) => `${n} von ${all} Streifen biegen sich nicht: Zu wenige Schlitze greifen ineinander.`, 'cal.tall': h => `Streifen ${h} mm hoch machen`,
+    'cal.few': n => `Bisher ${n === 0 ? 'kein' : n} ${n > 1 ? 'versagte' : 'versagter'} Streifen – ab 3 werden die Grenzen verlässlich.`,
+    'cal.spread': x => `Die Streifen weichen um den Faktor ${x} voneinander ab. Gemessene Durchmesser prüfen oder den Satz neu schneiden.`,
+    'cal.name': 'Name des Materials', 'cal.save': 'Als eigenes Material speichern', 'cal.update': 'Dieses Material aktualisieren', 'cal.tested': 'getestet', 'cal.saved': x => `Gespeichert: „${x}“ gilt jetzt für Biegbarkeit und Optimieren.`,
+    'cal.tips': 'So testest du', 'cal.tip1': 'Flaschen, Dosen, Rohre oder Becher nehmen und ihren Durchmesser messen – das ist der Innen-Ø. Langsam und gleichmäßig biegen, die Schlitze parallel zum Gegenstand, von groß nach klein.',
+    'cal.tip2': 'Mindestens 3 Streifen aus demselben Material, mit derselben Stärke und denselben Lasereinstellungen wie das fertige Teil schneiden. Schutzbrille tragen: Acryl splittert.',
+    'cal.tip3': 'Lampen bleiben jahrelang gebogen. Die 60 % für „gut“ lassen dafür Reserve. Wer sichergehen will, lässt einen Streifen ein paar Tage gebogen liegen.',
     'sec.sheet': 'Platte', 'sh.w': 'Breite (mm)', 'sh.h': 'Höhe (mm)', 'sh.nest': 'Auf der Platte anordnen', 'sh.copies': 'Stück (0 = max.)', 'sh.bed': 'Schnittfläche des Lasers', 'sh.bedW': 'Breite (mm)', 'sh.bedH': 'Höhe (mm)',
     'sh.bed.d': 'Die größte Fläche, die dein Laser schneiden kann. Platte und Schnittfläche merkt sich der Browser, nicht der Entwurf.',
     'sh.fits': s => `Passt: ${s}.`, 'sh.turn': s => `${s} passt nur um 90° gedreht.`, 'sh.turnDo': 'Drehen', 'sh.big': s => `${s} passt nicht am Stück.`, 'sh.nestDo': 'Teile anordnen',
@@ -3382,7 +3421,7 @@ const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').
 async function shareUrl(p) {
   const meta = JSON.parse(paramsJSON(p));
   // what the lamp does not need (and images, which never fit into a QR code)
-  for (const k of ['generator', 'unit', 'version', 'testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testParam']) delete meta[k];
+  for (const k of ['generator', 'unit', 'version', ...(meta.mode === 'test' ? [] : ['testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testParam'])]) delete meta[k];
   if (meta.creative && meta.creative.mods?.some(m => m.img)) return null;
   // only what differs from the page's defaults (the link fills in the rest)
   const def = formDefaults();
@@ -4640,6 +4679,7 @@ function renderInfo(p, doc) {
   const mat = matOf(p), dm = midDiameter(p), matName = mat.name, notes = [];
   let html = '';
   if (p.mode === 'test') {
+    renderCalib(p, doc);
     html += t('fi.perStrip', esc(matName), fmt(p.thick), mat.ok) + '<table>';
     html += `<tr><td>${esc(t('p.' + p.testParam))}</td><td>${esc(t('fi.minD'))}</td></tr>`;
     for (const r of doc.rows) {
@@ -4754,6 +4794,92 @@ $('diaRef').addEventListener('input', syncDiameter);
 $('diameter').addEventListener('input', diameterChanged);
 // band/modulator cards are rebuilt dynamically and handled by creativeInput()
 document.querySelectorAll('.panel input:not([data-nomain]), .panel select, #project').forEach(el => el.addEventListener('input', render));
+// ---------------------------------------------------------------- calibration with test strips
+// For every strip the inner diameter it was bent to, and whether it failed there or held.
+// Its strain follows from the same estimate as everywhere else, so the limits found this
+// way also absorb the error of that estimate for this material and laser.
+let calib = {};
+try { calib = JSON.parse(localStorage.getItem('kerf-calib')) || {}; } catch (e) {}
+// results belong to strips of one kind: thickness and slot values, not the material chosen
+const calKey = p => JSON.stringify([p.thick, p.shape, p.testParam, p.slotH, p.slotW, p.gapX, p.gapY, p.offsetMode === 'custom' ? p.offset : p.offsetMode, p.openEdges, p.testH, p.kerf]
+  .filter((x, i) => ({ slotH: 3, slotW: 4, gapX: 5, gapY: 6 })[p.testParam] !== i));
+const calStrain = (r, d, p, mat) => r.dMin * mat.ok / (d + p.thick);   // % at inner diameter d
+function calResult(p, doc) {
+  const mat = matOf(p), done = calib[calKey(p)] || {}, broke = [], held = [];
+  for (const r of doc.rows) {
+    const q = done[r.v];
+    if (q && q.d > 0 && r.dMin != null) (q.held ? held : broke).push(calStrain(r, q.d, p, mat));
+  }
+  if (!broke.length && !held.length) return null;
+  // the weakest strip counts; without a failure, the strongest bend that held
+  const base = broke.length ? Math.min(...broke) : Math.max(...held), n = broke.length + held.length;
+  const two = x => Math.max(0.05, Math.floor(x * 20 + 1e-6) / 20);   // rounded down to 0.05 %
+  return { n, broke, held, base, max: two(base * 0.9), ok: two(base * 0.6), spread: broke.length > 1 ? Math.max(...broke) / Math.min(...broke) : 1 };
+}
+let calShown = '';
+function renderCalib(p, doc) {
+  const mat = matOf(p), key = calKey(p), done = calib[key] || {};
+  // the rows are only rebuilt when the strips change, so typing is never interrupted
+  const sig = lang + key + doc.rows.map(r => `${r.v}:${r.dMin == null ? '-' : 1}`).join();
+  if (sig !== calShown) {
+    calShown = sig;
+    $('calRows').innerHTML = `<tr><th>${esc(t('p.' + p.testParam))}</th><th>${esc(t('cal.d'))}</th><th>${esc(t('cal.res'))}</th></tr>` + doc.rows.map(r => {
+      const q = done[r.v] || {}, off = r.dMin == null ? ' disabled' : '', name = `${fmt(r.v)} mm`;
+      return `<tr><td>${name}</td><td><input type="number" min="1" step="1" data-v="${r.v}" data-c="d" value="${q.d || ''}" aria-label="${esc(`${name}: ${t('cal.d')}`)}"${off}></td>` +
+        `<td><select data-v="${r.v}" data-c="held" aria-label="${esc(`${name}: ${t('cal.res')}`)}"${off}><option value="">${esc(t('cal.broke'))}</option><option value="1"${q.held ? ' selected' : ''}>${esc(t('cal.held'))}</option></select></td></tr>`;
+    }).join('');
+  }
+  // where each strip is expected to fail with the present limits
+  for (const el of $('calRows').querySelectorAll('input')) {
+    const r = doc.rows.find(q => q.v === +el.dataset.v);
+    el.placeholder = r && r.dMin != null ? `≈ ${Math.max(1, Math.round(r.dMin * mat.ok / mat.max - p.thick))}` : '–';
+  }
+  const res = calResult(p, doc), stiff = doc.rows.filter(r => r.dMin == null).length;
+  // slots only interlock – and the strip only bends – when about two rows of them fit
+  const tall = Math.ceil(2.1 * (Math.max(p.slotH, p.testParam === 'slotH' ? Math.max(p.testFrom, p.testTo) : 0) + Math.max(p.gapY, p.testParam === 'gapY' ? Math.max(p.testFrom, p.testTo) : 0)) / 10) * 10;
+  const fix = stiff ? `<p class="warn">${esc(t('cal.stiff', stiff, doc.rows.length))}${tall > p.testH ? ` <a href="#" data-tall="${tall}">${esc(t('cal.tall', tall))}</a>` : ''}</p>` : '';
+  $('calSave').hidden = !res;
+  if (!res) { $('calOut').innerHTML = (stiff < doc.rows.length ? `<p style="margin:0">${esc(t('cal.empty'))}</p>` : '') + fix; return; }
+  const pc = x => fmt(+x.toFixed(2)) + ' %';
+  let html = `<div class="stats"><div><span>${esc(t('cal.ok'))}</span><strong class="ok">${pc(res.ok)}</strong><em>${esc(t('cal.now', pc(mat.ok)))}</em></div>` +
+    `<div><span>${esc(t('cal.max'))}</span><strong class="warn">${pc(res.max)}</strong><em>${esc(t('cal.now', pc(mat.max)))}</em></div></div>`;
+  html += `<p>${esc(t(res.broke.length ? 'cal.from' : 'cal.fromHeld', pc(res.base)))}</p>`;
+  if (res.broke.length < 3) html += `<p class="warn">${esc(t('cal.few', res.broke.length))}</p>`;
+  if (res.spread > 1.5) html += `<p class="warn">${esc(t('cal.spread', fmt(+res.spread.toFixed(1))))}</p>`;
+  $('calOut').innerHTML = html + fix;
+  const own = customMaterials[p.material];
+  if (document.activeElement !== $('calName')) $('calName').value = own ? own.name : `${mat.name} ${fmt(p.thick)} mm (${t('cal.tested')})`;
+  $('calBtn').textContent = t(own ? 'cal.update' : 'cal.save');
+}
+$('calRows').addEventListener('input', e => {
+  const el = e.target, k = calKey(last.p), v = el.dataset.v;
+  if (!el.dataset.c) return;
+  const set = { ...calib[k] }, q = { ...set[v] };
+  if (el.dataset.c === 'held') { if (el.value) q.held = 1; else delete q.held; }
+  else { const d = parseFloat(el.value); if (d > 0) q.d = d; else delete q.d; }
+  if (q.d || q.held) set[v] = q; else delete set[v];
+  delete calib[k];   // the latest set last; keep 30
+  if (Object.keys(set).length) calib[k] = set;
+  for (const old of Object.keys(calib).slice(0, -30)) delete calib[old];
+  try { localStorage.setItem('kerf-calib', JSON.stringify(calib)); } catch (err) {}
+  renderCalib(last.p, last.doc);
+});
+$('calOut').addEventListener('click', e => {
+  if (!e.target.dataset?.tall) return;
+  e.preventDefault();
+  $('testH').value = e.target.dataset.tall;
+  render();
+});
+$('calBtn').onclick = () => {
+  const p = readParams(), res = calResult(p, last.doc), m = matOf(p);
+  if (!res) return;
+  const id = customMaterials[p.material] ? p.material : 'c_' + Date.now().toString(36);
+  customMaterials[id] = { name: $('calName').value.trim() || m.name, base: m.base, ok: res.ok, max: res.max };
+  saveMaterials(); fillMaterials();
+  $('material').value = id;
+  render();
+  $('calOut').insertAdjacentHTML('beforeend', `<p class="ok">${esc(t('cal.saved', customMaterials[id].name))}</p>`);
+};
 // own materials: edit name and limits, duplicate a material, delete an own one
 function editMaterial() {
   const c = customMaterials[$('material').value];
@@ -5455,7 +5581,7 @@ $('lang').addEventListener('change', () => {
   render();
 });
 
-const STORE_KEYS = ['kerf-params', 'kerf-view', 'kerf-3d', 'kerf-paper', 'kerf-laser'];
+const STORE_KEYS = ['kerf-params', 'kerf-view', 'kerf-3d', 'kerf-paper', 'kerf-laser', 'kerf-calib'];
 function clearStore() { for (const k of STORE_KEYS) try { localStorage.removeItem(k); } catch (e) {} }
 $('resetLink').onclick = e => {
   e.preventDefault();
