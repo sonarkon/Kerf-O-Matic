@@ -117,6 +117,9 @@
   button.add { width: 100%; margin-top: 8px; padding: 6px; border-style: dashed; color: var(--muted); }
   h3.sub { font-size: 12px; font-weight: 600; margin: 14px 0 2px; color: var(--text); }
   #stage .marks { stroke: var(--engrave); }
+  #stage .sheet { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+  #lzStats { grid-template-columns: auto auto; justify-content: space-between; }
+  #lzStats strong { white-space: nowrap; font-size: 18px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-top: 8px; }
   .card-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
   .card-head span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -505,6 +508,28 @@
   </section>
 
   <section>
+    <h2 data-i18n="sec.sheet"></h2>
+    <div class="grid2">
+      <label><span data-i18n="sh.w"></span><input type="number" id="sheetW" min="10" step="10" data-nomain></label>
+      <label><span data-i18n="sh.h"></span><input type="number" id="sheetH" min="10" step="10" data-nomain></label>
+    </div>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="nest"> <span data-i18n="sh.nest"></span></label>
+    </div>
+    <div class="rows" id="copiesRow" style="margin-top:6px">
+      <label class="inline"><span data-i18n="sh.copies"></span><input type="number" id="copies" min="0" max="200" step="1" value="1"></label>
+    </div>
+    <div class="desc" id="sheetInfo"></div>
+    <details class="tips"><summary data-i18n="sh.bed"></summary>
+      <div class="grid2" style="margin-top:6px">
+        <label><span data-i18n="sh.bedW"></span><input type="number" id="bedW" min="10" step="10" data-nomain></label>
+        <label><span data-i18n="sh.bedH"></span><input type="number" id="bedH" min="10" step="10" data-nomain></label>
+      </div>
+      <p data-i18n="sh.bed.d"></p>
+    </details>
+  </section>
+
+  <section>
     <h2 data-i18n="sec.output"></h2>
     <div class="checks">
       <label class="check" data-modes="pattern creative"><input type="checkbox" id="border" checked> <span data-i18n="border"></span></label>
@@ -715,6 +740,13 @@ const STR = {
     'fix.done': c => `Adjusted: ${c}.`,
     'fix.none': d => `Not reachable by adjusting the slots (up to half the board height, vertical gap down to 1.5 mm). With the softest pattern found it is good from inner Ø ${d} mm – choose a larger diameter, thinner material or narrower bridges.`,
     'undo': 'Undo (Ctrl/Cmd + Z)', 'redo': 'Redo (Ctrl/Cmd + Shift + Z)',
+    'sec.sheet': 'Sheet', 'sh.w': 'Width (mm)', 'sh.h': 'Height (mm)', 'sh.nest': 'Arrange on the sheet', 'sh.copies': 'Copies (0 = max.)', 'sh.bed': 'Laser bed', 'sh.bedW': 'Bed width (mm)', 'sh.bedH': 'Bed height (mm)',
+    'sh.bed.d': 'The largest area your laser can cut. Sheet and bed are kept in this browser, not in the design.',
+    'sh.fits': s => `Fits: ${s}.`, 'sh.turn': s => `${s} only fits turned by 90°.`, 'sh.turnDo': 'Turn it', 'sh.big': s => `${s} does not fit in one piece.`, 'sh.nestDo': 'Arrange the parts',
+    'sh.none': 'Does not fit on the sheet – at least one part is too large.', 'sh.cut': (w, h) => `The sheet is larger than the laser bed: ${w} × ${h} mm can be used.`,
+    'sh.ok': (n, max, pct) => `${n} of at most ${max} on the sheet · ${pct} % used. 5 mm apart.`,
+    'sh.sheets': (max, k, want) => `${max} fit on one sheet – ${want} need ${k} sheets. The file holds one full sheet.`,
+    'pl.sheet': (w, h, n) => `Sheet: ${w} × ${h} mm, ${n} ${n > 1 ? 'copies' : 'copy'} arranged`,
     'sec.cut': 'Cutting', 'lz.w': 'Laser (W)', 'lz.v': 'Speed (mm/s)', 'lz.n': 'Passes', 'lz.tips': 'Cutting tips', 'fi.notes': 'Notes',
     'lz.time': 'Cutting time', 'lz.noEngrave': 'without engraving', 'lz.len': 'Cut length', 'lz.travel': (m, n) => `+ ${m} travel${n > 1 ? `, × ${n} passes` : ''}`,
     'lz.hint': (v, n, pct) => `Suggested: ${v} mm/s, ${n} ${n > 1 ? 'passes' : 'pass'}, ${pct} % power`,
@@ -916,6 +948,13 @@ const STR = {
     'fix.done': c => `Angepasst: ${c}.`,
     'fix.none': d => `Mit den Schlitzen allein nicht erreichbar (höchstens halbe Plattenhöhe, vertikaler Abstand bis 1,5 mm). Mit dem weichsten gefundenen Muster ist es ab Innen-Ø ${d} mm gut – größeren Durchmesser, dünneres Material oder schmalere Stege wählen.`,
     'undo': 'Rückgängig (Strg/Cmd + Z)', 'redo': 'Wiederholen (Strg/Cmd + Umschalt + Z)',
+    'sec.sheet': 'Platte', 'sh.w': 'Breite (mm)', 'sh.h': 'Höhe (mm)', 'sh.nest': 'Auf der Platte anordnen', 'sh.copies': 'Stück (0 = max.)', 'sh.bed': 'Schnittfläche des Lasers', 'sh.bedW': 'Breite (mm)', 'sh.bedH': 'Höhe (mm)',
+    'sh.bed.d': 'Die größte Fläche, die dein Laser schneiden kann. Platte und Schnittfläche merkt sich der Browser, nicht der Entwurf.',
+    'sh.fits': s => `Passt: ${s}.`, 'sh.turn': s => `${s} passt nur um 90° gedreht.`, 'sh.turnDo': 'Drehen', 'sh.big': s => `${s} passt nicht am Stück.`, 'sh.nestDo': 'Teile anordnen',
+    'sh.none': 'Passt nicht auf die Platte – mindestens ein Teil ist zu groß.', 'sh.cut': (w, h) => `Die Platte ist größer als die Schnittfläche: Nutzbar sind ${w} × ${h} mm.`,
+    'sh.ok': (n, max, pct) => `${n} von höchstens ${max} auf der Platte · ${pct} % genutzt. 5 mm Abstand.`,
+    'sh.sheets': (max, k, want) => `${max} passen auf eine Platte – für ${want} brauchst du ${k} Platten. Die Datei enthält eine volle Platte.`,
+    'pl.sheet': (w, h, n) => `Platte: ${w} × ${h} mm, ${n} Stück angeordnet`,
     'sec.cut': 'Schneiden', 'lz.w': 'Laser (W)', 'lz.v': 'Tempo (mm/s)', 'lz.n': 'Durchgänge', 'lz.tips': 'Tipps zum Schneiden', 'fi.notes': 'Hinweise',
     'lz.time': 'Schnittzeit', 'lz.noEngrave': 'ohne Gravur', 'lz.len': 'Schnittlänge', 'lz.travel': (m, n) => `+ ${m} Leerfahrt${n > 1 ? `, × ${n} Durchgänge` : ''}`,
     'lz.hint': (v, n, pct) => `Vorschlag: ${v} mm/s, ${n} ${n > 1 ? 'Durchgänge' : 'Durchgang'}, ${pct} % Leistung`,
@@ -1126,9 +1165,9 @@ function newMod(p) {
 // ---------------------------------------------------------------- params
 const NUM = ['spreadBal', 'boardW', 'boardH', 'thick', 'slotH', 'slotW', 'gapY', 'gapX', 'offset', 'kerf', 'jointSize', 'diffW', 'diffGap', 'diffOverlap',
              'socketHole', 'ringW', 'spokes', 'spokeW', 'hubW', 'mountClear', 'tabCount', 'tabW', 'rim',
-             'marginX', 'testFrom', 'testTo', 'testCount', 'testW', 'testH'];
+             'marginX', 'copies', 'testFrom', 'testTo', 'testCount', 'testW', 'testH'];
 const SEL = ['material', 'diaRef', 'shape', 'offsetMode', 'order', 'testParam', 'joint'];
-const CHK = ['seamless', 'openEdges', 'border', 'rotate', 'paramVisible', 'lampTabs', 'mountMarks', 'partMarks', 'diffuser', 'diffCut'];
+const CHK = ['seamless', 'openEdges', 'border', 'rotate', 'paramVisible', 'lampTabs', 'mountMarks', 'partMarks', 'diffuser', 'diffCut', 'nest'];
 const MODES = ['pattern', 'creative', 'mount', 'test'];
 // the cylinder the mount mode builds parts for comes from the last Simple/Creative design
 let shellMode = 'pattern';
@@ -2311,7 +2350,7 @@ function buildMountDoc(p) {
     const marks = p.partMarks === false ? null : partMarks(p, part.fix, kind, gp, cx, cy, label);
     if (marks) doc.labels.push(...marks);
     else doc.notes.push(`<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="central" font-size="3">${esc(label)}</text>`);   // no room: information only
-    doc.mount.parts.push({ pos: part.from, offset: part.offset || 0, fix: part.fix, n: part.i + 1, kind, cx, cy, ro: gp.ro, els, fingers, stopDepth: part.stopDepth, engrave: marks ? [...marks] : [] });
+    doc.mount.parts.push({ pos: part.from, offset: part.offset || 0, fix: part.fix, n: part.i + 1, kind, cx, cy, ro: gp.ro, rx, els, fingers, stopDepth: part.stopDepth, engrave: marks ? [...marks] : [], note: marks ? null : doc.notes[doc.notes.length - 1] });
     x += 2 * rx + gap; rowH = Math.max(rowH, 2 * rx); wMax = Math.max(wMax, x - gap);
   }
   // diffuser: ring groove on the faces towards a diffuser section, and the sheets to cut
@@ -2487,7 +2526,8 @@ function paramLines(p, doc, bendPct = view3d.bend) {
     if (p.kerf) L.push(t('pl.kerf', fmt(p.kerf)));
     // the shade's own parameters (its mode line first), without its footer
     L.push(...paramLines({ ...shellOf(p), project: '' }, doc.shell, 100).slice(0, -1));
-    if (!p.inLamp) { const e = laserEstimate(p, doc); L.push(t('pl.laser', fmt(laser.w), fmt(e.v), e.n, timeText(e.sec), fmt(+(e.len / 1000).toFixed(1)))); }
+    if (!p.inLamp && doc.nested?.cuts) L.push(t('pl.sheet', fmt(doc.nested.nestInfo.area.w), fmt(doc.nested.nestInfo.area.h), doc.nested.nestInfo.n));
+  if (!p.inLamp) { const e = laserEstimate(p, doc); L.push(t('pl.laser', fmt(laser.w), fmt(e.v), e.n, timeText(e.sec), fmt(+(e.len / 1000).toFixed(1)))); }
     L.push(t('pl.footer', doc.count, new Date().toISOString().slice(0, 16).replace('T', ' ')));
     return L;
   }
@@ -2528,6 +2568,7 @@ function paramLines(p, doc, bendPct = view3d.bend) {
     const fs = flexSummary(p, doc, bendPct);
     if (fs.eps != null) L.push(t('pl.flex', fs.eps.toFixed(2), fs.status[1], Math.round(fs.dMinInner), bendPct));
   }
+  if (!p.inLamp && doc.nested?.cuts) L.push(t('pl.sheet', fmt(doc.nested.nestInfo.area.w), fmt(doc.nested.nestInfo.area.h), doc.nested.nestInfo.n));
   if (!p.inLamp) { const e = laserEstimate(p, doc); L.push(t('pl.laser', fmt(laser.w), fmt(e.v), e.n, timeText(e.sec), fmt(+(e.len / 1000).toFixed(1)))); }
   L.push(t('pl.footer', doc.count, new Date().toISOString().slice(0, 16).replace('T', ' ')));
   return L;
@@ -2595,11 +2636,170 @@ const rotTransform = doc => {
 };
 const outerSize = doc => { const H = doc.h + 2 * (doc.padY || 0); return doc.rotate ? [H, doc.w] : [doc.w, H]; };
 
+// ---------------------------------------------------------------- arranging on the sheet
+// Rotate one of our elements by 90° clockwise about the origin: (x, y) → (−y, x)
+function rotEl(el) {
+  const at = (s, k) => +(s.match(new RegExp(`\\s${k}="(-?[\\d.e+-]+)"`)) || [0, 0])[1];
+  const set = (s, o) => Object.entries(o).reduce((q, [k, v]) => q.replace(new RegExp(`(\\s${k}=")-?[\\d.e+-]+"`), `$1${f(v)}"`), s);
+  if (el.startsWith('<rect')) return set(el, { x: -(at(el, 'y') + at(el, 'height')), y: at(el, 'x'), width: at(el, 'height'), height: at(el, 'width') });
+  if (el.startsWith('<ellipse')) return set(el, { cx: -at(el, 'cy'), cy: at(el, 'cx'), rx: at(el, 'ry'), ry: at(el, 'rx') });
+  if (el.startsWith('<circle')) return set(el, { cx: -at(el, 'cy'), cy: at(el, 'cx') });
+  if (el.startsWith('<line')) return set(el, { x1: -at(el, 'y1'), y1: at(el, 'x1'), x2: -at(el, 'y2'), y2: at(el, 'x2') });
+  return el
+    .replace(/\spoints="([^"]*)"/, (m, pts) => ` points="${pts.trim().split(/\s+/).map(q => { const [x, y] = q.split(','); return `${f(-y)},${f(+x)}`; }).join(' ')}"`)
+    .replace(/\sd="([^"]*)"/, (m, d) => {   // absolute M, L, H, V, A (circles), Z
+      const tok = d.match(/[MLHVAZ]|-?[\d.]+(?:e-?\d+)?/gi), out = [];
+      let i = 0, cmd = '';
+      while (i < tok.length) {
+        if (/[A-Z]/i.test(tok[i])) cmd = tok[i++].toUpperCase();
+        if (cmd === 'Z') { out.push('Z'); cmd = ''; continue; }
+        if (cmd === 'H') out.push(`V${f(+tok[i++])}`);
+        else if (cmd === 'V') out.push(`H${f(-tok[i++])}`);
+        else {
+          const arc = cmd === 'A' ? tok.slice(i, i += 5) : null, x = +tok[i++], y = +tok[i++];
+          out.push(`${cmd}${arc ? `${arc[0]},${arc[1]} ${arc[2]} ${arc[3]} ${arc[4]} ` : ''}${f(-y)},${f(x)}`);
+          if (cmd === 'M') cmd = 'L';
+        }
+      }
+      return ` d="${out.join(' ')}"`;
+    });
+}
+const SHEET_GAP = 5;   // mm between pieces and to the edge of the sheet
+// the part of the sheet the laser reaches, laid down lengthwise like the bed
+function sheetArea() {
+  const [bw, bh] = laser.bed, [sw, sh] = laser.sheet;
+  const lay = (a, b) => [Math.min(a, bw), Math.min(b, bh)], u = lay(sw, sh), v = lay(sh, sw);
+  const turned = v[0] * v[1] > u[0] * u[1] + 1e-6, [w, h] = turned ? v : u;
+  return { w, h, cut: w * h < sw * sh - 1e-6 };   // cut: the sheet is larger than the bed
+}
+// Place rectangles on w × h (free-rectangle packing: each piece goes where it fits
+// tightest, turned by 90° if that is better). Returns one place per piece, or null.
+function packRects(items, w, h, rule) {
+  const g = SHEET_GAP;
+  let free = [{ x: g, y: g, w: w - g, h: h - g }];   // each piece carries one gap on its right and bottom
+  const places = [];
+  for (const it of items) {
+    let best = null;
+    for (const fr of free) for (const rot of [false, true]) {
+      const a = (rot ? it.h : it.w) + g, b = (rot ? it.w : it.h) + g;
+      if (a > fr.w + 1e-6 || b > fr.h + 1e-6) continue;
+      const s1 = Math.min(fr.w - a, fr.h - b), s2 = Math.max(fr.w - a, fr.h - b);
+      const key = rule === 0 ? [s1, s2] : rule === 1 ? [fr.y + b, fr.x] : [fr.x + a, fr.y];
+      if (!best || key[0] < best.key[0] - 1e-9 || (Math.abs(key[0] - best.key[0]) < 1e-9 && key[1] < best.key[1])) best = { key, x: fr.x, y: fr.y, a, b, rot };
+    }
+    if (!best) return null;
+    places.push({ x: best.x, y: best.y, rot: best.rot });
+    const B = best, next = [];
+    for (const r of free) {
+      if (B.x >= r.x + r.w - 1e-9 || B.x + B.a <= r.x + 1e-9 || B.y >= r.y + r.h - 1e-9 || B.y + B.b <= r.y + 1e-9) { next.push(r); continue; }
+      if (B.x > r.x + 1e-9) next.push({ x: r.x, y: r.y, w: B.x - r.x, h: r.h });
+      if (B.x + B.a < r.x + r.w - 1e-9) next.push({ x: B.x + B.a, y: r.y, w: r.x + r.w - B.x - B.a, h: r.h });
+      if (B.y > r.y + 1e-9) next.push({ x: r.x, y: r.y, w: r.w, h: B.y - r.y });
+      if (B.y + B.b < r.y + r.h - 1e-9) next.push({ x: r.x, y: B.y + B.b, w: r.w, h: r.y + r.h - B.y - B.b });
+    }
+    free = next.filter((r, i) => !next.some((q, j) => j !== i && q.x <= r.x + 1e-9 && q.y <= r.y + 1e-9 && q.x + q.w >= r.x + r.w - 1e-9 && q.y + q.h >= r.y + r.h - 1e-9 && (j < i || q.w * q.h > r.w * r.h + 1e-9)));
+  }
+  return places;
+}
+// n sets of the pieces: largest first, or set by set; the first arrangement that works
+function packSets(pieces, n, w, h) {
+  const all = [];
+  for (let c = 0; c < n; c++) pieces.forEach((pc, i) => all.push({ c, i, w: pc.w, h: pc.h }));
+  if (all.reduce((s, q) => s + q.w * q.h, 0) > w * h) return null;
+  const bySize = [...all].sort((a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.w * b.h - a.w * a.h);
+  for (const list of [bySize, all]) for (const rule of [1, 2, 0]) {
+    const r = packRects(list, w, h, rule);
+    if (r) return list.map((q, k) => ({ ...q, ...r[k] }));
+  }
+  return null;
+}
+// the pieces of a design that are cut from the sheet, each with its bounding box
+function nestPieces(p, doc) {
+  const k2 = Math.max(0, p.kerf || 0) / 2;
+  const box = ol => { const X = ol.map(q => q[0]), Y = ol.map(q => q[1]), x = Math.min(...X) - k2, y = Math.min(...Y) - k2; return { x, y, w: Math.max(...X) + k2 - x, h: Math.max(...Y) + k2 - y }; };
+  const drawn = b => b.path ? b.path : b.outline ? outlinePath(b.outline) : `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>`;
+  if (!doc.mount) {
+    const o = doc.outline ? box(doc.outline) : { x: 0, y: 0, w: doc.w, h: doc.h };
+    return [{ ...o, id: 'board', label: t('layer.border'), cuts: doc.cuts, outer: doc.borders, engrave: doc.labels, board: doc.boards.map(drawn).join('') }];
+  }
+  const sd = doc.mount.shade;
+  return [{ ...box(doc.boards[0].outline), id: 'shade', label: t('layer.shade'), cuts: sd.cuts, outer: sd.border, engrave: sd.engrave, board: drawn(doc.boards[0]) },
+    ...doc.mount.parts.map((q, i) => ({ x: q.cx - q.rx, y: q.cy - q.rx, w: 2 * q.rx, h: 2 * q.rx, id: `part-${q.n}`, label: partLabel(q), cuts: q.els.holes, outer: q.els.outer,
+      engrave: q.engrave, board: drawn(doc.boards[i + 1]), note: q.note, back: q.back ? doc.mount.diffuser : null, q }))];
+}
+const partLabel = q => `${t('mt.part.n', q.n)} · ${t('mt.from.' + q.pos)}${q.offset ? ` +${fmt(q.offset)} mm` : ''} · ${t('mt.' + q.kind)}`;
+// how many sets fit on one sheet (up to 200)
+function sheetMax(pieces, area) {
+  const one = pieces.reduce((s, q) => s + q.w * q.h, 0);
+  let n = 0, hit = null;
+  for (let k = 1; k <= Math.min(200, Math.floor(area.w * area.h / Math.max(1, one))); k++) {
+    const r = packSets(pieces, k, area.w, area.h);
+    if (!r) break;
+    n = k; hit = r;
+  }
+  return { n, hit };
+}
+// The design arranged on the sheet, in the same form as a document (for the 2D view, the
+// SVG and the cutting time). 3D, drawing and bendability keep using the design itself.
+function nestDoc(p, doc) {
+  const pieces = nestPieces(p, doc), area = sheetArea(), max = sheetMax(pieces, area);
+  const info = { max: max.n, area, want: p.copies > 0 ? Math.round(p.copies) : max.n };
+  if (!max.n) return { nestInfo: info };
+  const n = Math.min(info.want, max.n), places = n === max.n ? max.hit : packSets(pieces, n, area.w, area.h) || max.hit.filter(q => q.c < n);
+  places.sort((a, b) => a.c - b.c || a.i - b.i);
+  const nd = { boards: [], cuts: [], borders: [], labels: [], back: [], diff: [], notes: [], objects: [], recs: doc.recs, count: doc.count, w: area.w, h: area.h, padY: 0, rotate: false, nestInfo: info };
+  info.n = n; info.used = places.reduce((s, q) => s + pieces[q.i].w * pieces[q.i].h, 0) / (area.w * area.h);
+  for (const pl of places) {
+    const pc = pieces[pl.i], X = pl.rot ? pl.x + pc.y + pc.h : pl.x - pc.x, Y = pl.rot ? pl.y - pc.x : pl.y - pc.y;
+    const wrap = list => list.length ? [`<g transform="translate(${f(X)},${f(Y)})${pl.rot ? ' rotate(90)' : ''}">${list.join('')}</g>`] : [];
+    const cuts = pc.cuts.map(e => shiftEl(pl.rot ? rotEl(e) : e, X, Y)), outer = wrap(pc.outer), engrave = wrap(pc.engrave);
+    nd.cuts.push(...cuts); nd.borders.push(...outer); nd.labels.push(...engrave);
+    nd.boards.push({ path: wrap([pc.board])[0] });
+    if (pc.note) nd.notes.push(...wrap([pc.note]));
+    if (pc.back) nd.back.push(...wrap([ringPath(pc.q.cx, pc.q.cy, pc.back.r1, pc.back.r2)]));
+    if (doc.mount) nd.objects.push({ id: n > 1 ? `${pc.id}-${pl.c + 1}` : pc.id, label: n > 1 ? `${pl.c + 1} · ${pc.label}` : pc.label, engrave, cuts, outer });
+  }
+  nd.sheet = area;   // its outline is drawn for information only
+  // diffuser sheets are another material: below the sheet, once per set
+  const rects = (doc.diff || []).filter(e => e.startsWith('<rect'));
+  if (rects.length) {
+    let y = area.h + 10;
+    for (let c = 0; c < n; c++) rects.forEach((e, i) => {
+      const num = k => +e.match(new RegExp(`\\s${k}="(-?[\\d.]+)"`))[1], w = num('width'), h = num('height');
+      nd.diff.push(`<rect x="0" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`);
+      nd.notes.push(`<text x="3" y="${f(y + 5)}" font-size="3">${n > 1 ? `${c + 1} · ` : ''}D${i + 1}</text>`);
+      y += h + 6; nd.w = Math.max(nd.w, w); nd.h = y - 6;
+    });
+  }
+  return nd;
+}
+// what is shown in 2D and saved as SVG
+const outDoc = doc => doc.nested?.cuts ? doc.nested : doc;
+function updateSheet(p, doc) {
+  const a = document.activeElement;
+  for (const [id, k, i] of [['sheetW', 'sheet', 0], ['sheetH', 'sheet', 1], ['bedW', 'bed', 0], ['bedH', 'bed', 1]]) if (a !== $(id)) $(id).value = laser[k][i];
+  const el = $('sheetInfo'), area = sheetArea(), say = (cls, txt) => { el.className = 'desc ' + cls; el.innerHTML = txt; };
+  const small = area.cut ? ' ' + esc(t('sh.cut', fmt(area.w), fmt(area.h))) : '';
+  if (!doc.count) { say('', ''); return; }
+  if (doc.nested) {
+    const q = doc.nested.nestInfo;
+    if (!q.max) { say('bad', esc(t('sh.none')) + small); return; }
+    const pct = Math.round(q.used * 100);
+    if (q.want > q.max) say('warn', esc(t('sh.sheets', q.max, Math.ceil(q.want / q.max), q.want)) + small);
+    else say('', esc(t('sh.ok', q.n, q.max, pct)) + small);
+    return;
+  }
+  const [W, H] = outerSize(doc), fits = (x, y) => x <= area.w + 1e-6 && y <= area.h + 1e-6, size = `${fmt(+W.toFixed(1))} × ${fmt(+H.toFixed(1))} mm`;
+  if (fits(W, H)) say('', esc(t('sh.fits', size)) + small);
+  else if (fits(H, W)) say('warn', `${esc(t('sh.turn', size))} <a href="#" data-sheet-act="rotate">${esc(t('sh.turnDo'))}</a>` + small);
+  else say('warn', `${esc(t('sh.big', size))} <a href="#" data-sheet-act="nest">${esc(t('sh.nestDo'))}</a>` + small);
+}
+
 // Export document: separate Inkscape-compatible layers for cuts, border,
 // engraving and parameters. The parameter block sits below the work area.
-function buildSVG(p, doc, url) {
+function buildSVG(p, design, url) {
+  const lines = paramLines(p, design), doc = outDoc(design);   // as arranged on the sheet
   const [W, H] = outerSize(doc);
-  const lines = paramLines(p, doc);
   const fs = 3.5, lh = fs * 1.4, pad = 5;
   // below the parameters: a QR code that opens this design in the web app
   const qr = url && qrPath(url), qs = 25, qy = H + pad + lines.length * lh + 4;
@@ -2609,12 +2809,12 @@ function buildSVG(p, doc, url) {
   const out = [];
   out.push('<?xml version="1.0" encoding="UTF-8"?>');
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${f(W)}mm" height="${f(totalH)}mm" viewBox="0 0 ${f(W)} ${f(totalH)}">`);
-  out.push(`  <title>${esc(p.project || fileName(p, doc))}</title>`);
+  out.push(`  <title>${esc(p.project || fileName(p, design))}</title>`);
   out.push(`  <desc>${esc(lines.join(' | '))}</desc>`);
   out.push(`  <metadata id="kerf-params">${esc(paramsJSON(p))}</metadata>`);
   // Lamp: one group per object (the shade, each part), so a single part can be
   // selected and cut on its own; inside, engrave first, then the cuts, the outline last
-  if (doc.mount) {
+  if (design.mount) {
     const red = 'stroke="#ff0000" stroke-width="0.1" fill="none"';
     const object = (id, label, eng, cuts, outer) => {
       out.push(`  <g id="${id}" inkscape:label="${esc(label)}"${tr}>`);
@@ -2623,10 +2823,11 @@ function buildSVG(p, doc, url) {
       if (outer.length) out.push(`    <g ${red}>${outer.join('')}</g>`);
       out.push('  </g>');
     };
-    const sd = doc.mount.shade;
+    const sd = doc.mount?.shade;
+    if (doc.objects) for (const o of doc.objects) object(o.id, o.label, o.engrave, o.cuts, o.outer);
     if (sd) object('shade', t('layer.shade'), sd.engrave, sd.cuts, sd.border);
-    for (const q of doc.mount.parts)
-      object(`part-${q.n}`, `${t('mt.part.n', q.n)} · ${t('mt.from.' + q.pos)}${q.offset ? ` +${fmt(q.offset)} mm` : ''} · ${t('mt.' + q.kind)}`, q.engrave || [], q.els.holes, q.els.outer);
+    for (const q of doc.mount?.parts || [])
+      object(`part-${q.n}`, partLabel(q), q.engrave || [], q.els.holes, q.els.outer);
   } else {
   // laser order: engrave first, then the inner cuts, the outer contour last (the part stays in place until then)
   if (doc.labels.length) {
@@ -2662,6 +2863,7 @@ function buildSVG(p, doc, url) {
     out.push(`    <path transform="translate(${f(m)},${f(qy + m)}) scale(${f(m)})" d="${qr.d}"/>`);
     out.push(`    <text x="0" y="${f(qy + qs + fs)}">${esc(t('dr.qr'))}</text>`);
   }
+  if (doc.sheet) out.push(`    <rect x="0" y="0" width="${f(doc.sheet.w)}" height="${f(doc.sheet.h)}" fill="none" stroke="#0000ff" stroke-width="0.2" stroke-dasharray="4 3"/>`);
   if (doc.notes?.length) out.push(`    <g${tr}>${doc.notes.join('')}</g>`);   // part names etc. – information only
   out.push('  </g>');
   out.push('</svg>');
@@ -3038,7 +3240,8 @@ function previewInner(p, doc, vm) {
       tabZonesSvg(doc.flex, doc.h, 'tz') +
       `<g stroke="#00000066" stroke-width="0.15">${doc.recs.map(r => `<g fill="${heatColor(r, dMid, mat)}">${r.els.join('')}</g>`).join('')}</g>`;
   }
-  return `<g class="boards" fill="var(--board)" stroke="${p.border || p.mode === 'test' || p.mode === 'mount' || (p.joint && p.joint !== 'none') ? 'var(--cut)' : 'var(--muted)'}" stroke-width="1">${boards}</g>` +
+  const sheet = doc.sheet ? `<rect class="sheet" width="${f(doc.sheet.w)}" height="${f(doc.sheet.h)}"/>` : '';
+  return sheet + `<g class="boards" fill="var(--board)" stroke="${p.border || p.mode === 'test' || p.mode === 'mount' || (p.joint && p.joint !== 'none') ? 'var(--cut)' : 'var(--muted)'}" stroke-width="1">${boards}</g>` +
     `<g class="cuts" fill="none" stroke="var(--cut)" stroke-width="1.2">${doc.cuts.join('')}</g>` +
     `<g fill="var(--engrave)" font-family="Arial, Helvetica, sans-serif" font-size="3">${doc.labels.join('')}</g>` +
     (doc.notes?.length ? `<g fill="#3b6fd8" font-family="Arial, Helvetica, sans-serif">${doc.notes.join('')}</g>` : '') +
@@ -3078,6 +3281,7 @@ function render() {
   $('diffRow').hidden = $('diffSizes').hidden = p.mode !== 'mount' || !p.diffuser;
   $('balRow').hidden = p.order !== 'spread';
   $('balInfo').hidden = !['spread', 'skip', 'skip3'].includes(p.order);   // travel and heat compared with the zigzag
+  $('copiesRow').hidden = !p.nest; $('rotate').disabled = p.nest;   // arranging turns the pieces itself
   $('orderHint').hidden = p.order === 'none' || !['pattern', 'creative', 'test', 'mount'].includes(p.mode);
   document.querySelectorAll('[data-diff]').forEach(el => { el.hidden = !p.diffuser; });
   document.querySelectorAll('[data-tabs]').forEach(el => { el.hidden = !anyTabs; });
@@ -3092,7 +3296,9 @@ function render() {
   try { localStorage.setItem('kerf-params', JSON.stringify(p)); } catch (e) {}
 
   const doc = buildDoc(p);
+  if (p.nest) doc.nested = nestDoc(p, doc);
   last = { p, doc };
+  updateSheet(p, doc);
   laserSoon(); histSoon();
   if (!doc.count && p.mode !== 'test') {
     stage.innerHTML = '';
@@ -3130,8 +3336,9 @@ function render() {
   $('hint').textContent = t(is3d ? 'hint3d' : 'hint');
   renderInfo(p, doc);
   if (is3d) { show3d(p, doc); updatePngInfo(); return; }
-  const [W, H] = outerSize(doc);
-  stage.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(W)} ${f(H)}"><g${rotTransform(doc)}>${previewInner(p, doc, vm)}</g></svg>`;
+  const shown = last.shown = vm === 'flex' ? doc : outDoc(doc);   // the heatmap shows the design itself
+  const [W, H] = outerSize(shown);
+  stage.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(W)} ${f(H)}"><g${rotTransform(shown)}>${previewInner(p, shown, vm)}</g></svg>`;
   layout();
   applyCutPreview();
   updateOrderStats();
@@ -3702,7 +3909,7 @@ const LASER_V = {
 const LASER_TRAVEL = 300, LASER_ACC = 3000;   // jumps between cuts: mm/s and mm/s²
 // this belongs to the machine, not to the design: kept in the browser; speeds and
 // passes typed in are remembered per material, thickness and power
-let laser = { w: 90, own: {} };
+let laser = { w: 90, own: {}, bed: [1140, 800], sheet: [1140, 800] };
 try { laser = { ...laser, ...JSON.parse(localStorage.getItem('kerf-laser')) }; } catch (e) {}
 const laserKey = p => `${p.material}|${p.thick}|${laser.w}`;
 // suggested speed and passes: linear between the table's powers, and with a power law
@@ -3731,7 +3938,8 @@ function zigzagOf(items, pitch) {
 }
 // cut length, travel and time of the whole cut set, in the order of the file (with order
 // "none" the laser software decides: a zigzag is assumed). Without engraving.
-function laserEstimate(p, doc) {
+function laserEstimate(p, design) {
+  const doc = outDoc(design);
   if (doc.laserLen == null) {
     sampler.innerHTML = [...doc.cuts, ...doc.borders].join('') + (doc.diff || []).filter(e => e.startsWith('<rect')).join('');
     let len = 0, items = [];
@@ -3784,6 +3992,20 @@ for (const id of ['lzW', 'lzV', 'lzN']) $(id).addEventListener('input', () => {
   updateLaser();
 });
 $('lzW').addEventListener('blur', () => updateLaser());
+for (const [id, k, i] of [['sheetW', 'sheet', 0], ['sheetH', 'sheet', 1], ['bedW', 'bed', 0], ['bedH', 'bed', 1]]) $(id).addEventListener('input', () => {
+  const x = parseFloat($(id).value);
+  if (!(x >= 10)) return;
+  laser[k][i] = Math.min(x, 10000);
+  try { localStorage.setItem('kerf-laser', JSON.stringify(laser)); } catch (e) {}
+  render();
+});
+$('sheetInfo').addEventListener('click', e => {
+  const act = e.target.dataset?.sheetAct;
+  if (!act) return;
+  e.preventDefault();
+  const el = $(act); el.checked = act === 'rotate' ? !el.checked : true;
+  render();
+});
 
 // ---------------------------------------------------------------- undo / redo
 // Steps are whole designs (the same data that is saved); changes in quick
@@ -4464,7 +4686,7 @@ function renderInfo(p, doc) {
 
 function layout() {
   if (!last || !stage.firstChild) return;
-  const [W, H] = stage.firstChild.dataset?.sheet ? [SHEET.w, SHEET.h] : outerSize(last.doc);
+  const [W, H] = stage.firstChild.dataset?.sheet ? [SHEET.w, SHEET.h] : outerSize(last.shown || last.doc);
   const r = view.getBoundingClientRect(), m = 30;
   const base = Math.max(0.01, Math.min((r.width - 2 * m) / W, (r.height - 2 * m - 30) / H));
   const s = base * zoom;
