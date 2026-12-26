@@ -747,13 +747,14 @@ const STR = {
     'fi.minD': 'Min inner Ø', 'fi.strainAt': (d, b) => b >= 100 ? `Max. strain at Ø ${d}` : `Max. strain at ${bendDeg(b)}° (Ø ${d})`, 'fi.flat': 'Bend 0° – flat, no bending strain', 'fi.maxBend': 'Max. bend (good)', 'fi.closes': 'closes (360°)', 'fi.atR': r => `inner R ≥ ${r} mm`, 'fi.minGood': 'Min inner Ø (good)',
     'fi.softer': 'Softer with longer slots, a smaller vertical gap, a narrower horizontal gap, narrower slots or thinner material.',
     'fi.solid': 'In places the slots don’t overlap or are removed – it will barely bend there.',
+    'fi.strip': (a, b) => `No slot reaches the top and bottom edge: solid strips (${a} mm at the top, ${b} mm at the bottom) run along them and bend like the uncut board – they limit the bend, not the pattern. Turn on “Open edges”.`,
     'fi.tabSolid': s => `Around the Lamp tabs the wall stays solid (rigid in the Flex view): it does not bend there and forms flat facets of about ${s} mm.`,
     'fi.counts': (over, rigid) => `${over} slots above the limit · ${rigid} rigid`,
     'fi.useFlex': 'Turn on the Flex heatmap (thermometer, top right) to see where.',
     'fi.lg.ok': 'good', 'fi.lg.warn': 'borderline', 'fi.lg.bad': 'too high', 'fi.lg.rigid': 'rigid',
     'fi.rough': 'Rough estimate (torsion of the bridges); no substitute for a test strip.',
-    'fix.btn': 'Optimize', 'fix.title': 'First moves parts with tabs through the wall onto the best spot, then lengthens the slots – and if needed shortens the vertical gap – just enough to reach “good”. Thickness and diameter stay.',
-    'fix.slotH': 'slot length', 'fix.part': n => `part ${n} offset`, 'fix.gapY': 'vertical gap', 'fix.undo': 'Undo',
+    'fix.btn': 'Optimize', 'fix.title': 'First moves parts with tabs through the wall onto the best spot, opens the edges if solid strips there limit the bend, then lengthens the slots – and if needed shortens the vertical gap – just enough to reach “good”. Thickness and diameter stay.',
+    'fix.open': 'open edges on', 'fix.slotH': 'slot length', 'fix.part': n => `part ${n} offset`, 'fix.gapY': 'vertical gap', 'fix.undo': 'Undo',
     'fix.done': c => `Adjusted: ${c}.`,
     'fix.none': d => `Not reachable by adjusting the slots (up to half the board height, vertical gap down to 1.5 mm). With the softest pattern found it is good from inner Ø ${d} mm – choose a larger diameter, thinner material or narrower bridges.`,
     'undo': 'Undo (Ctrl/Cmd + Z)', 'redo': 'Redo (Ctrl/Cmd + Shift + Z)',
@@ -966,13 +967,14 @@ const STR = {
     'fi.minD': 'Min-Ø innen', 'fi.strainAt': (d, b) => b >= 100 ? `Max. Dehnung bei Ø ${d}` : `Max. Dehnung bei ${bendDeg(b)}° (Ø ${d})`, 'fi.flat': 'Biegung 0° – flach, keine Biegedehnung', 'fi.maxBend': 'Max. Biegung (gut)', 'fi.closes': 'schließt sich (360°)', 'fi.atR': r => `Innen-R ≥ ${r} mm`, 'fi.minGood': 'Min-Ø innen (gut)',
     'fi.softer': 'Weicher wird es mit längeren Schlitzen, kürzerem Steg vertikal, schmalerem Steg horizontal, schmaleren Schlitzen oder dünnerem Material.',
     'fi.solid': 'Stellenweise überlappen die Schlitze nicht oder fehlen – dort biegt es sich kaum.',
+    'fi.strip': (a, b) => `Kein Schlitz reicht bis an den oberen und unteren Rand: Dort laufen massive Streifen durch (oben ${a} mm, unten ${b} mm), die sich wie die ungeschnittene Platte biegen – sie begrenzen die Biegung, nicht das Muster. „Ränder offen“ einschalten.`,
     'fi.tabSolid': s => `Rund um die Lampen-Zapfen bleibt die Wand massiv (starr in der Flex-Ansicht): Dort biegt sie sich nicht und bildet flache Facetten von etwa ${s} mm.`,
     'fi.counts': (over, rigid) => `${over} Schlitze über dem Limit · ${rigid} starr`,
     'fi.useFlex': 'Flex-Heatmap einschalten (Thermometer oben rechts), um zu sehen wo.',
     'fi.lg.ok': 'gut', 'fi.lg.warn': 'grenzwertig', 'fi.lg.bad': 'zu hoch', 'fi.lg.rigid': 'starr',
     'fi.rough': 'Grobe Abschätzung (Torsion der Stege), ersetzt keinen Teststreifen.',
-    'fix.btn': 'Optimieren', 'fix.title': 'Schiebt zuerst Teile mit Zapfen durch die Wand an die günstigste Stelle, verlängert dann die Schlitze – und verkürzt bei Bedarf den vertikalen Abstand – gerade so weit, dass es „gut“ ist. Dicke und Durchmesser bleiben.',
-    'fix.slotH': 'Schlitzlänge', 'fix.part': n => `Abstand Teil ${n}`, 'fix.gapY': 'vertikaler Abstand', 'fix.undo': 'Rückgängig',
+    'fix.btn': 'Optimieren', 'fix.title': 'Schiebt zuerst Teile mit Zapfen durch die Wand an die günstigste Stelle, öffnet die Ränder, wenn massive Streifen dort die Biegung begrenzen, verlängert dann die Schlitze – und verkürzt bei Bedarf den vertikalen Abstand – gerade so weit, dass es „gut“ ist. Dicke und Durchmesser bleiben.',
+    'fix.open': 'Ränder offen', 'fix.slotH': 'Schlitzlänge', 'fix.part': n => `Abstand Teil ${n}`, 'fix.gapY': 'vertikaler Abstand', 'fix.undo': 'Rückgängig',
     'fix.done': c => `Angepasst: ${c}.`,
     'fix.none': d => `Mit den Schlitzen allein nicht erreichbar (höchstens halbe Plattenhöhe, vertikaler Abstand bis 1,5 mm). Mit dem weichsten gefundenen Muster ist es ab Innen-Ø ${d} mm gut – größeren Durchmesser, dünneres Material oder schmalere Stege wählen.`,
     'undo': 'Rückgängig (Strg/Cmd + Z)', 'redo': 'Wiederholen (Strg/Cmd + Umschalt + Z)',
@@ -1910,6 +1912,20 @@ function flexAnalysis(p, gen) {
   // edge slot (no column has a slot there), then only some columns are solid –
   // stiffer, not rigid – down to the deepest one.
   const zones = [];
+  // Without open edges, slots that would cross the top or bottom edge are left
+  // out, so a strip no slot reaches runs along that edge. Nothing twists there:
+  // it bends like the plain board, ε = thickness / D, whatever its height.
+  let strip = null;
+  if (!p.openEdges) {
+    let top = h, bottom = h;
+    for (const s of slots) if (s.status === 'cut') { top = Math.min(top, s.y - s.hh); bottom = Math.min(bottom, h - s.y - s.hh); }
+    if (Math.max(top, bottom) > 0.01) {
+      strip = { top: Math.max(0, top), bottom: Math.max(0, bottom), k: p.thick };
+      const x1 = cols[cols.length - 1].x;
+      if (top > 0.01) zones.push({ rect: true, x0: cols[0].x, x1, y0: 0, y1: top });
+      if (bottom > 0.01) zones.push({ rect: true, x0: cols[0].x, x1, y0: h - bottom, y1: h });
+    }
+  }
   for (const r of gen.patches || []) zones.push({ rect: true, ...r });
   if (tabSolid) for (const [a, b] of gen.spans || []) for (const top of [true, false]) {
     let lo = Infinity, hi = 0;
@@ -1919,7 +1935,7 @@ function flexAnalysis(p, gen) {
     }
     if (hi > 0) zones.push({ x0: a, x1: b, top, solid: Math.min(lo, h), fadeTo: Math.min(h, hi - lo < 1 ? lo + stepY / 2 : hi) });
   }
-  return { k: worst, solid, tabSolid, zones };
+  return { k: worst, solid, tabSolid, zones, strip };
 }
 // Rigid zones under the Lamp tabs for the Flex view: opaque where the wall is
 // fully solid, fading out where only some columns are (qualitative).
@@ -2525,13 +2541,14 @@ function buildDoc(p) {
 function flexSummary(p, doc, bendPct = view3d.bend) {
   const mat = matOf(p), dMid = bendPct > 0 ? midDiameter(p) / (bendPct / 100) : Infinity, th = p.thick;
   if (!doc.flex || doc.flex.reason) return { text: doc.flex ? t(doc.flex.reason) : '' };
-  const eps = doc.flex.k / dMid * 100;
-  const dMin = doc.flex.k / (mat.ok / 100);  // mid-plane diameter at the "ok" limit
+  const strip = doc.flex.strip, k = Math.max(doc.flex.k, strip ? strip.k : 0);   // the bridges or a solid edge strip, whichever is strained more
+  const eps = k / dMid * 100;
+  const dMin = k / (mat.ok / 100);  // mid-plane diameter at the "ok" limit
   const over = doc.recs.filter(r => r.kf / dMid * 100 > mat.max).length;
   const rigid = doc.recs.filter(r => r.rigid && !r.wall).length;
   // a solid wall piece under a Lamp tab stays flat: its chord deviates from the circle by w²/(8R)
   const facet = doc.flex.tabSolid && isFinite(dMid) ? p.tabW * p.tabW / (4 * dMid) : 0;
-  return { eps, dMin, dMinInner: dMin - th, status: flexStatus(eps, mat), over, rigid, facet };
+  return { eps, dMin, dMinInner: dMin - th, status: flexStatus(eps, mat), over, rigid, facet, strip: strip && strip.k > doc.flex.k ? strip : null };
 }
 
 const shapeName = k => t('shape.' + k);
@@ -4555,6 +4572,9 @@ function adjustPattern() {
       if (bestO !== part.offset) { moved.push([i, part.offset, bestO]); p = with_(p, i, bestO); }
     });
   }
+  // 2. solid strips along the edges limit the bend: no slot length helps there, open edges do
+  const opened = !p.openEdges && !!fitSummary(p).strip;
+  if (opened) p = { ...p, openEdges: true };
   // remembers the softest valid variant, for the message when "good" is out of reach
   let soft = null;
   const fits = q => {
@@ -4564,7 +4584,7 @@ function adjustPattern() {
     return fs.eps <= ok;
   };
   const hMax = Math.max(p.slotH, p.boardH / 2), gMin = Math.min(p.gapY, 1.5);
-  let best = moved.length && fits(p) ? p : null;   // moving the parts may already be enough
+  let best = (moved.length || opened) && fits(p) ? p : null;   // that may already be enough
   // longer slots: coarse steps, then 0.5 mm steps inside the first step that fits
   const step = Math.max(0.5, Math.ceil((hMax - p.slotH) / 40 * 2) / 2);
   let lo = p.slotH;
@@ -4590,10 +4610,11 @@ function adjustPattern() {
     return;
   }
   const changes = moved.map(([i, a, b]) => `${t('fix.part', i + 1)} ${fmt(a)} → ${fmt(b)} mm`);
+  if (opened) changes.push(t('fix.open'));
   if (best.slotH !== p.slotH) changes.push(`${t('fix.slotH')} ${fmt(p.slotH)} → ${fmt(best.slotH)} mm`);
   if (best.gapY !== p.gapY) changes.push(`${t('fix.gapY')} ${fmt(p.gapY)} → ${fmt(best.gapY)} mm`);
   for (const [i, , b] of moved) lampParts[i].offset = b;
-  $('slotH').value = best.slotH; $('gapY').value = best.gapY;
+  $('slotH').value = best.slotH; $('gapY').value = best.gapY; $('openEdges').checked = best.openEdges;
   creative = best.creative;
   renderCreativeUI();
   fixNote = { html: `<p class="ok">${esc(t('fix.done', changes.join(', ')))} <a href="#" id="fixUndo">${esc(t('fix.undo'))}</a></p>`, prev: p0 };
@@ -4617,6 +4638,8 @@ function fixHtml(p, fs) {
   if (fixNote) html += fixNote.html;
   return html;
 }
+// solid strips along the edges that are strained more than the pattern
+const stripHtml = fs => `<p class="${fs.status[0] === 'ok' ? 'warn' : fs.status[0]}">${esc(t('fi.strip', fmt(+fs.strip.top.toFixed(1)), fmt(+fs.strip.bottom.toFixed(1))))}</p>`;
 let notesOpen = false;
 $('flexInfo').addEventListener('toggle', e => { if (e.target.classList?.contains('tips')) notesOpen = e.target.open; }, true);
 const notesHtml = list => list.length ? `<details class="tips"${notesOpen ? ' open' : ''}><summary>${esc(t('fi.notes'))}</summary>${list.map(x => `<p>${esc(x)}</p>`).join('')}</details>` : '';
@@ -4649,6 +4672,7 @@ function renderInfo(p, doc) {
         `<div><span>${esc(t('fi.minGood'))}</span><strong>${Math.round(fs.dMinInner)} mm</strong><em>${esc(mat.name)} ≤ ${mat.ok} %</em></div></div>`;
       if (fs.status[0] !== 'ok') html += `<p class="${fs.status[0]}">${esc(t(fs.status[0] === 'bad' ? 'mt.flexBad' : 'mt.flexWarn'))}</p>`;
       html += fixHtml(p, fs);
+      if (fs.strip) html += stripHtml(fs);
       if (fs.facet) html += `<p class="warn">${esc(t('fi.tabSolid', fs.facet.toFixed(1)))}</p>`;
     } else if (fs.text) html += `<p class="warn">${esc(fs.text)}</p>`;
     if (mat.plastic) html += `<p class="warn">${esc(t('mt.led', mat.name, mat.soft || 80))}</p>`;
@@ -4706,6 +4730,7 @@ function renderInfo(p, doc) {
         if (view3d.overlay !== 'flex') html += `<p>${esc(t('fi.useFlex'))}</p>`;
       }
       if (fs.status[0] !== 'ok') notes.push(t('fi.softer'));
+      if (fs.strip) html += stripHtml(fs);
       if (doc.flex.solid && p.mode !== 'creative') html += `<p class="warn">${esc(t('fi.solid'))}</p>`;
       if (fs.facet) html += `<p class="warn">${esc(t('fi.tabSolid', fs.facet.toFixed(1)))}</p>`;
     }
