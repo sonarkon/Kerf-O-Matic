@@ -214,7 +214,7 @@ Choose **LightBurn** in the save menu and open the `.lbrn` file in LightBurn. Th
 | Groove, back side · Diffuser | separate jobs: flipped parts, other material | output off; the diffuser layer has no suggested values |
 | Info | sheet outline and names | tool layer, never cut |
 
-- **Check power and speed before you start.** They are guide values for a CO₂ laser of the power you entered; the engraving values are only estimated from the cutting energy. The app shows this while LightBurn is the chosen format, and the file carries the same notes for LightBurn to show when it opens.
+- **Check power and speed before you start.** They are guide values for a CO₂ laser of the power you entered; the engraving values are only estimated from the cutting energy. The file name ends with that laser power (`…_90W.lbrn`). The app shows this while LightBurn is the chosen format, and the file carries the same notes for LightBurn to show when it opens.
 - Each lamp part is a group of its own. Without *Arrange on the sheet* the design sits 5 mm from the lower left corner of the bed; with it, the sheet starts at the corner.
 - With a **cut order** chosen, the file turns path planning off so the order stays; with *Laser software*, LightBurn plans the path.
 - Kerf compensation is already in the drawing – leave LightBurn's kerf offset at 0.

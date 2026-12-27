@@ -3659,9 +3659,14 @@ function buildLightBurn(p, design) {
     '<UIPrefs>', ...Object.entries(prefs).map(([k, v]) => val('Optimize_' + k, v)), '</UIPrefs>',
     ...settings, ...out, `<Notes ShowOnLoad="1" Notes="${esc(text).replace(/\n/g, '&#10;')}"/>`, '</LightBurnProject>', ''].join('\n');
 }
+// the settings inside fit one laser power, so the name says which
+const lbFileName = (p, doc) => fileName(p, doc).replace(/\.svg$/, `_${fmt(laser.w)}W.lbrn`);
+const shownName = (p, doc) => (saveFormat === 'lbrn' ? lbFileName : fileName)(p, doc);
 // With LightBurn chosen: what goes into the file, and that it needs a look before cutting
 function updateLbInfo() {
   const box = $('lbInfo');
+  const name = last && $('info').querySelector('code');
+  if (name) name.textContent = shownName(last.p, last.doc);   // format or laser power may have changed
   box.hidden = saveFormat !== 'lbrn' || !last;
   if (box.hidden) return;
   const { p, doc } = last, s = lbSettings(p), od = outDoc(doc), ring = (od.labels || []).some(e => e.includes('evenodd'));
@@ -4945,7 +4950,7 @@ function renderInfo(p, doc) {
     notes.push(t('mt.from', t('mode.' + (p.shellMode || 'pattern'))));
     html += notesHtml(notes);
     $('flexInfo').innerHTML = html;
-    $('info').innerHTML = `<b>${t('info.cuts')}:</b> ${doc.count}<br><code>${esc(fileName(p, doc))}</code>`;
+    $('info').innerHTML = `<b>${t('info.cuts')}:</b> ${doc.count}<br><code>${esc(shownName(p, doc))}</code>`;
     // the diffuser sheet sizes sit with the cut option in the output column
     $('diffSizes').innerHTML = plan && plan.ok ? plan.sections.map((sct, i) => esc(t('df.sheet', i + 1, fmt(+sct.w.toFixed(1)), fmt(+sct.h.toFixed(1))))).join('<br>') +
       `<br>${esc(t('df.depth', fmt(+(p.thick / 3).toFixed(2)), fmt(p.thick)))}` : '';
@@ -4996,7 +5001,7 @@ function renderInfo(p, doc) {
   let info = `<b>${t('info.cuts')}:</b> ${doc.count}`;
   if (doc.gen) info += ` · <b>${t('info.cols')}:</b> ${doc.gen.cols.length}`;
   if (doc.gen?.seamGap != null) info += `<br>${esc(t('info.seam', doc.gen.seamGap.toFixed(3)))}`;
-  info += `<br><code>${esc(fileName(p, doc))}</code>`;
+  info += `<br><code>${esc(shownName(p, doc))}</code>`;
   $('info').innerHTML = info;
 }
 
@@ -5397,7 +5402,7 @@ async function exportAs(fmt) {
     return;
   }
   if (fmt === 'lbrn') {
-    download(new Blob([buildLightBurn(p, doc)], { type: 'application/xml' }), fileName(p, doc).replace(/\.svg$/, '.lbrn'));
+    download(new Blob([buildLightBurn(p, doc)], { type: 'application/xml' }), lbFileName(p, doc));
     return;
   }
   if (p.mode === 'test') { alert(t('alert.stlTest')); return; }
