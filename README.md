@@ -67,7 +67,7 @@ Everything from Simple, plus per-slot variation on the same grid, so the shade s
 ### Test Pattern
 
 - Strips that vary one value (horizontal gap, slot length, vertical gap or slot width) from *From* to *To*; *Count* can also be 1.
-- Each strip is engraved with the varied value, all slot values (`Pill L 20 W 2 Gap V 4 H 2`) and the project name – lines shrink to fit, and wrap on short strips.
+- Each strip is engraved with the varied value, all slot values (`Pill L 20 W 2 Gap V 4 H 2`), the laser settings (`90% 23mm/s 1x 90W`, can be switched off; they come from the *Cutting* section and are what the LightBurn export uses – with an SVG, set the same values in your laser software) and the project name – lines shrink to fit, and wrap on short strips.
 - The panel lists the smallest inner diameter per strip that should stay within the material's “good” range.
 - **Calibrate the material:** bend every strip around smaller and smaller round objects and enter the inner Ø at which it cracked, turned white or stayed bent (or *held*). The app turns that into strains with the same estimate it uses everywhere: *max* is 90 % of the weakest strip's strain, *good* 60 %. *Save as my material* stores the limits as an own material, so bendability and **Optimize** work with your sheet and laser instead of datasheet values. At least 3 failed strips are recommended; the app warns if there are fewer or if they disagree by more than 1.5×. Measurements stay in the browser.
 
@@ -104,7 +104,7 @@ Parts for a **pendant lamp with an E27 socket** around the shade from Simple or 
 - **Kerf compensation:** slots are drawn smaller and the outline larger by half the laser kerf, so the cut part has the nominal size.
 - **Cut order:** *laser software* (the default – it decides the order itself), zigzag, **columns in 2 or 3 groups** (1, 4, 7 … then 2, 5, 8 … – each column's neighbours are cut a whole pass later; with 3 groups the heat build-up drops to about a third of the zigzag for hardly any extra travel), or **spread out** – a simple heat model: every cut leaves heat in proportion to its length, which spreads to its surroundings and fades with time; the next cut goes where it is coolest. **Priority** chooses *Coolest* (most travel), *Balanced* or *Short travel*; a line below (also for the groups) shows the travel and the heat build-up compared with zigzag (e.g. “Travel 12 m (zigzag 9.5 m) · heat build-up 10 % of zigzag”). The SVG lists the cuts in this order; laser software that optimises the path itself has to keep the file order – the app reminds you as soon as you choose an order: turn off path optimization in your laser software (LightBurn: *Optimization Settings → Optimize Cut Path*).
 - **Cut preview** (under the cut order, in every mode): a slider and ▶ play button step through the cuts in that order – done cuts in red, the current one highlighted with the jump from the previous one, and – with the thermometer button at the top right – the heat of the model as a warm overlay, to compare zigzag and spread out; the outer contour comes last.
-- **Laser and cutting time:** enter your laser's power in watts (default 90 W); the app suggests speed and number of passes for the material and thickness and estimates the cutting time from the cut length, the travel (300 mm/s) and the passes – so you also see what a cut order costs. Type your own speed or passes to override; they are remembered in the browser per material, thickness and power. The suggestions are starting points for CO₂ lasers, interpolated from published tables: acrylic, wood and MDF at 90 % power (3 and 5 mm, 40–150 W⁸), PETG at 60–80 % (2 and 3 mm, 80–300 W¹⁰). Engraving and slowing down in corners are not included.
+- **Laser and cutting time:** enter your laser's power in watts (default 90 W); the app suggests speed and number of passes for the material and thickness and estimates the cutting time from the cut length, the travel (300 mm/s) and the passes – so you also see what a cut order costs. Type your own speed, passes or power to override; they are remembered in the browser per material, thickness and power. The suggestions are starting points for CO₂ lasers, interpolated from published tables: acrylic, wood and MDF at 90 % power (3 and 5 mm, 40–150 W⁸), PETG at 60–80 % (2 and 3 mm, 80–300 W¹⁰). Engraving and slowing down in corners are not included.
   - **Acrylic:** one strong, rather slow pass gives the clear, polished edge; several passes make it matt or stepped. Strong air makes it a little milky⁹ – on machines where it cannot be adjusted, leave it on anyway: it keeps flames down and protects the lens. Against heat in dense patterns use the cut order, not more passes.
 - **Sheet:** enter the size of your sheet; the app says whether the design fits, fits turned by 90° or has to be split up. *Arrange on the sheet* places the board and the lamp parts one by one (turned by 90° where that helps, 5 mm apart) and repeats the design as often as you like – 0 copies means as many as fit. The 2D view, the SVG and the cutting time then show the whole sheet; if you need more copies than fit, the file holds one full sheet and the app tells how many sheets it takes. Diffuser sheets are another material and stay below the sheet. The laser's bed (default 1140 × 800 mm) limits the usable area; sheet and bed are kept in the browser.
 - **Undo / redo:** ↶ ↷ at the top or Ctrl/Cmd + Z and Ctrl/Cmd + Shift + Z, for all design settings (up to 100 steps, until the page is reloaded).
@@ -187,10 +187,11 @@ The **Save** button exports in the format chosen from its menu:
 | Format | Content |
 |---|---|
 | **SVG** | The cut file for the laser (true size in mm). |
+| **LightBurn** | A ready-made project (`.lbrn`) with named layers, power, speed, passes and the cut order – see [below](#lightburn-project). |
 | **STL** / **OBJ** | A closed 3D solid with real thickness, bent as set with *Bend* (Lamp: the whole assembly). Zero-width cuts get a 0.2 mm kerf; OBJ has welded vertices for Blender. The bend follows the circle within 0.01 mm, so small parts for 3D printing come out round too. |
 | **PNG** | A mask texture (white = material, black = hole), the size in mm in the file name. Simple: a seamless, square 2048 px tile of the pattern. Creative: when the design only changes from top to bottom (bands, gradients and waves at 90°), a stripe of two columns over the full height that repeats around the cylinder (`_stripe_`); otherwise the whole board (`_texture_`, seamless around with *Seamless* on). |
 
-**All parameters are saved with the design** – in the file name, as a *Parameters* layer and as metadata. **Load** restores a design from a saved SVG, OBJ or PNG (STL cannot hold the parameters). An optional **project name** becomes the file-name prefix and the first line of the parameter layer. Below the parameters, the SVG also carries a **QR code** that opens the design in the web app (not for designs with an image modifier).
+**All parameters are saved with the design** – in the file name, as a *Parameters* layer and as metadata. **Load** restores a design from a saved SVG, LightBurn, OBJ or PNG file (STL cannot hold the parameters). An optional **project name** becomes the file-name prefix and the first line of the parameter layer. Below the parameters, the SVG also carries a **QR code** that opens the design in the web app (not for designs with an image modifier).
 
 ### SVG layers
 
@@ -200,6 +201,26 @@ The **Save** button exports in the format chosen from its menu:
 | Outer border | red | cut |
 | Engrave | black | engrave (labels on test strips and lamp parts) |
 | Parameters | blue | information only – turn its output off in your laser software, or save with the layer hidden |
+
+### LightBurn project
+
+Choose **LightBurn** in the save menu and open the `.lbrn` file in LightBurn. The layers run in this order:
+
+| Layer | Contents | Settings in the file |
+|---|---|---|
+| Engrave lines | position marks, part names, test strip labels (single-stroke letters, no font needed) | estimated: 20 % power, lines about 0.3 mm deep |
+| Engrave groove | diffuser groove, filled | estimated: 40 % power, about a third of the thickness deep |
+| Cut slots, Cut outline | slots first, outlines last | speed, passes and power from the *Cutting* section |
+| Groove, back side · Diffuser | separate jobs: flipped parts, other material | output off; the diffuser layer has no suggested values |
+| Info | sheet outline and names | tool layer, never cut |
+
+- **Check power and speed before you start.** They are guide values for a CO₂ laser of the power you entered; the engraving values are only estimated from the cutting energy. The app shows this while LightBurn is the chosen format, and the file carries the same notes for LightBurn to show when it opens.
+- Each lamp part is a group of its own. Without *Arrange on the sheet* the design sits 5 mm from the lower left corner of the bed; with it, the sheet starts at the corner.
+- With a **cut order** chosen, the file turns path planning off so the order stays; with *Laser software*, LightBurn plans the path.
+- Kerf compensation is already in the drawing – leave LightBurn's kerf offset at 0.
+- **Load** reads the parameters from the file as the app saved it; once LightBurn has saved it again they may be gone, so keep the original.
+- There is no official description of the format, but LightBurn [says](https://forum.lightburnsoftware.com/t/is-lightburn-file-format-lbrn2-documented-or-open-sourced/56221/2) `.lbrn` was made readable so that people can create such files themselves. The export follows files written by LightBurn and the exporter of [msr-boxmaker](https://github.com/Multipad-cyber/msr-boxmaker) (MIT); the letters are the Hershey Simplex font. Licences: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- LightBurn is a trademark of its owner. Kerf-O-Matic is an independent project, not affiliated with or endorsed by LightBurn Software.
 
 ## Tips for acrylic
 

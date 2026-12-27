@@ -283,13 +283,14 @@
       <button class="primary caret" id="saveMenuBtn" aria-haspopup="menu" aria-expanded="false" data-i18n-aria="save.more">▾</button>
       <div class="menu" id="saveMenu" role="menu" hidden>
         <button role="menuitem" data-fmt="svg"><b data-i18n="fmt.svg"></b><span data-i18n="fmt.svg.d"></span></button>
+        <button role="menuitem" data-fmt="lbrn"><b data-i18n="fmt.lbrn"></b><span data-i18n="fmt.lbrn.d"></span></button>
         <button role="menuitem" data-fmt="stl"><b data-i18n="fmt.stl"></b><span class="bendDesc"></span></button>
         <button role="menuitem" data-fmt="obj"><b data-i18n="fmt.obj"></b><span class="bendDesc"></span></button>
         <button role="menuitem" data-fmt="png"><b data-i18n="fmt.png"></b><span data-i18n="fmt.png.d"></span></button>
       </div>
     </div>
   </div>
-  <input type="file" id="loadFile" accept=".svg,.png,.obj,.stl,image/svg+xml,image/png" hidden>
+  <input type="file" id="loadFile" accept=".svg,.lbrn,.png,.obj,.stl,image/svg+xml,image/png" hidden>
   <input type="file" id="imgFile" accept="image/*" hidden>
 </header>
 
@@ -422,6 +423,7 @@
       <label><span data-i18n="testSize"></span>
         <span style="display:flex;gap:4px"><input type="number" id="testW" value="80" min="10" step="1"><input type="number" id="testH" value="60" min="5" step="1"></span>
       </label>
+      <label class="check span2"><input type="checkbox" id="testLaser" checked> <span data-i18n="testLaser"></span></label>
     </div>
     <div class="desc" data-i18n="testDesc"></div>
   </details>
@@ -482,12 +484,14 @@
     <div class="info">
       <div class="stats" id="lzStats"></div>
     </div>
-    <div class="grid3" style="margin-top:8px">
+    <div class="grid2" style="margin-top:8px">
       <label><span data-i18n="lz.w"></span><input type="number" id="lzW" min="5" max="1000" step="5" data-nomain></label>
       <label><span data-i18n="lz.v"></span><input type="number" id="lzV" min="0.1" step="0.5" data-nomain></label>
       <label><span data-i18n="lz.n"></span><input type="number" id="lzN" min="1" max="20" step="1" data-nomain></label>
+      <label><span data-i18n="lz.p"></span><input type="number" id="lzP" min="1" max="100" step="1" data-nomain></label>
     </div>
     <div class="desc" id="lzHint"></div>
+    <div class="info" id="lbInfo" style="margin-top:8px" hidden></div>
     <div class="rows" style="margin-top:10px">
       <label class="inline"><span data-i18n="kerf"></span><input type="number" id="kerf" value="0" min="0" max="1" step="0.01"></label>
       <label class="inline" data-modes="pattern creative test mount"><span data-i18n="order"></span><select id="order">
@@ -645,6 +649,14 @@ const STR = {
     'pl.mountDims': (hole, rw, n, sw, hw, cl) => `Socket hole Ø ${hole} mm · ring ${rw} mm · ${n} spokes × ${sw} mm · hub ${hw} mm · clearance ${cl} mm`,
     'alert.pngMount': 'PNG export is available in Simple and Creative mode.', 'save': 'Save SVG', 'save.stl': 'Save STL', 'save.more': 'More export formats',
     'fmt.svg': 'SVG', 'fmt.svg.d': 'Cut file for the laser cutter',
+    'fmt.lbrn': 'LightBurn', 'fmt.lbrn.d': 'Project with layers, power, speed and passes', 'save.lbrn': 'Save LightBurn',
+    'lb.mark': 'Engrave lines', 'lb.groove': 'Engrave groove', 'lb.back': 'Groove, back side (flip parts)', 'lb.cut': 'Cut slots', 'lb.outline': 'Cut outline', 'lb.diff': 'Diffuser (other material)', 'lb.info': 'Info',
+    'lb.title': 'LightBurn export: laser settings included',
+    'lb.set': (p, v, n) => `${p} % · ${v} mm/s · ${n} ${n > 1 ? 'passes' : 'pass'}`,
+    'lb.check': (w, m, own) => `Check power and speed before you start! They are ${own ? 'partly your own values, partly ' : ''}guide values for a ${w} W CO₂ laser and ${m}, engraving is only estimated. Test on scrap and never leave the laser alone.`,
+    'lb.order': 'The cut order is set in the file: cut path optimization must stay off. Check it under “Optimization Settings”.',
+    'lb.kerf': k => `The laser kerf (${k} mm) is already in the drawing: leave the kerf offset at 0.`,
+    'lb.off': list => `Output is off for: ${list}. Switch it on for that job only.`,
     'fmt.stl': 'STL', 'fmt.stl.d': b => b >= 100 ? '3D model as a closed cylinder (Bend 360° in the 3D view)' : b <= 0 ? '3D model, flat (Bend 0° in the 3D view)' : `3D model bent to ${bendDeg(b)}° (Bend in the 3D view)`,
     'save.obj': 'Save OBJ', 'save.png': 'Save PNG',
     'fmt.obj': 'OBJ', 'fmt.png': 'PNG', 'fmt.png.d': 'Mask texture, e.g. for Blender',
@@ -776,18 +788,18 @@ const STR = {
     'sh.ok': (n, max, pct) => `${n} of at most ${max} on the sheet · ${pct} % used. 5 mm apart.`,
     'sh.sheets': (max, k, want) => `${max} fit on one sheet – ${want} need ${k} sheets. The file holds one full sheet.`,
     'pl.sheet': (w, h, n) => `Sheet: ${w} × ${h} mm, ${n} ${n > 1 ? 'copies' : 'copy'} arranged`,
-    'sec.cut': 'Cutting', 'lz.w': 'Laser (W)', 'lz.v': 'Speed (mm/s)', 'lz.n': 'Passes', 'lz.tips': 'Cutting tips', 'fi.notes': 'Notes',
+    'sec.cut': 'Cutting', 'lz.w': 'Laser (W)', 'lz.v': 'Speed (mm/s)', 'lz.n': 'Passes', 'lz.p': 'Power (%)', 'testLaser': 'Engrave power, speed and passes', 'lz.tips': 'Cutting tips', 'fi.notes': 'Notes',
     'lz.time': 'Cutting time', 'lz.noEngrave': 'without engraving', 'lz.len': 'Cut length', 'lz.travel': (m, n) => `+ ${m} travel${n > 1 ? `, × ${n} passes` : ''}`,
     'lz.hint': (v, n, pct) => `Suggested: ${v} mm/s, ${n} ${n > 1 ? 'passes' : 'pass'}, ${pct} % power`,
     'lz.tip.pmma': 'Acrylic: one strong, rather slow pass gives the clear, polished edge; several passes make it matt or stepped, so use them only if the laser is too weak. With the air assist running the edge turns out a little more matt; leave it on, it keeps flames down and protects the lens.',
     'lz.tip.petg': 'PETG melts and strings easily: one quick pass. The edge stays slightly frosted, not polished. If narrow bridges melt together, try 2 passes at about twice the speed.',
     'lz.tip.plywood': 'Plywood: one pass chars the edge less than several slow ones. Glue and knots differ from sheet to sheet.',
     'lz.tip.mdf': 'MDF: one pass, with good extraction – it makes a lot of smoke.',
-    'lz.tip.all': 'Dense pattern? Spread the heat with the cut order (Columns in 3 groups). The suggested speed is a starting point for CO₂ lasers – test on scrap first. Leave speed and passes empty to use it.',
+    'lz.tip.all': 'Dense pattern? Spread the heat with the cut order (Columns in 3 groups). The suggested speed is a starting point for CO₂ lasers – test on scrap first. Leave the fields empty to use it.',
     'pl.laser': (w, v, n, s, l) => `Laser: ${w} W, ${v} mm/s, ${n} ${n > 1 ? 'passes' : 'pass'} · about ${s} for ${l} m of cuts`,
     'info.cuts': 'Cuts', 'info.cols': 'Columns', 'info.seam': g => `Seamless: horizontal gap ${g} mm`,
     'info.none': 'No cuts – adjust parameters',
-    'alert.none': 'No cuts to save.', 'alert.noParams': 'This file contains no Kerf-O-Matic parameters.', 'alert.stlLoad': 'STL files cannot hold the parameters. Load the SVG, OBJ or PNG of the same design instead.',
+    'alert.none': 'No cuts to save.', 'alert.noParams': 'This file contains no Kerf-O-Matic parameters.', 'alert.stlLoad': 'STL files cannot hold the parameters. Load the SVG, LightBurn, OBJ or PNG file of the same design instead.',
 
     'layer.cuts': 'Cuts', 'layer.border': 'Outer border', 'layer.engrave': 'Engrave', 'layer.params': 'Parameters',
     'pl.project': n => `Project: ${n}`,
@@ -865,6 +877,14 @@ const STR = {
     'pl.mountDims': (hole, rw, n, sw, hw, cl) => `Fassungsloch Ø ${hole} mm · Ring ${rw} mm · ${n} Speichen × ${sw} mm · Nabe ${hw} mm · Spiel ${cl} mm`,
     'alert.pngMount': 'PNG-Export gibt es im Simple- und Creative-Modus.', 'save': 'SVG speichern', 'save.stl': 'STL speichern', 'save.more': 'Weitere Exportformate',
     'fmt.svg': 'SVG', 'fmt.svg.d': 'Schnittdatei für den Laser',
+    'fmt.lbrn': 'LightBurn', 'fmt.lbrn.d': 'Projekt mit Ebenen, Leistung, Tempo und Durchgängen', 'save.lbrn': 'LightBurn speichern',
+    'lb.mark': 'Linien gravieren', 'lb.groove': 'Nut gravieren', 'lb.back': 'Nut Rückseite (Teile umdrehen)', 'lb.cut': 'Schlitze schneiden', 'lb.outline': 'Außenkontur schneiden', 'lb.diff': 'Diffusor (anderes Material)', 'lb.info': 'Info',
+    'lb.title': 'LightBurn-Export: Laserwerte sind eingetragen',
+    'lb.set': (p, v, n) => `${p} % · ${v} mm/s · ${n} ${n > 1 ? 'Durchgänge' : 'Durchgang'}`,
+    'lb.check': (w, m, own) => `Leistung und Tempo vor dem Start prüfen! Es sind ${own ? 'teils eigene Werte, teils ' : ''}Richtwerte für einen CO₂-Laser mit ${w} W und ${m}, die Gravur ist nur geschätzt. Erst an Resten testen und den Laser nie allein lassen.`,
+    'lb.order': 'Die Schnittreihenfolge steckt in der Datei: Die Pfadoptimierung muss aus bleiben. In den „Optimierungseinstellungen“ prüfen.',
+    'lb.kerf': k => `Der Schnittspalt (${k} mm) ist schon in der Zeichnung: Kerf-Offset auf 0 lassen.`,
+    'lb.off': list => `Ausgabe ist aus für: ${list}. Nur für diesen Arbeitsgang einschalten.`,
     'fmt.stl': 'STL', 'fmt.stl.d': b => b >= 100 ? '3D-Modell als geschlossener Zylinder (Biegung 360° in der 3D-Ansicht)' : b <= 0 ? '3D-Modell, flach (Biegung 0° in der 3D-Ansicht)' : `3D-Modell, auf ${bendDeg(b)}° gebogen (Biegung in der 3D-Ansicht)`,
     'save.obj': 'OBJ speichern', 'save.png': 'PNG speichern',
     'fmt.obj': 'OBJ', 'fmt.png': 'PNG', 'fmt.png.d': 'Masken-Textur, z. B. für Blender',
@@ -996,18 +1016,18 @@ const STR = {
     'sh.ok': (n, max, pct) => `${n} von höchstens ${max} auf der Platte · ${pct} % genutzt. 5 mm Abstand.`,
     'sh.sheets': (max, k, want) => `${max} passen auf eine Platte – für ${want} brauchst du ${k} Platten. Die Datei enthält eine volle Platte.`,
     'pl.sheet': (w, h, n) => `Platte: ${w} × ${h} mm, ${n} Stück angeordnet`,
-    'sec.cut': 'Schneiden', 'lz.w': 'Laser (W)', 'lz.v': 'Tempo (mm/s)', 'lz.n': 'Durchgänge', 'lz.tips': 'Tipps zum Schneiden', 'fi.notes': 'Hinweise',
+    'sec.cut': 'Schneiden', 'lz.w': 'Laser (W)', 'lz.v': 'Tempo (mm/s)', 'lz.n': 'Durchgänge', 'lz.p': 'Leistung (%)', 'testLaser': 'Leistung, Tempo und Durchgänge eingravieren', 'lz.tips': 'Tipps zum Schneiden', 'fi.notes': 'Hinweise',
     'lz.time': 'Schnittzeit', 'lz.noEngrave': 'ohne Gravur', 'lz.len': 'Schnittlänge', 'lz.travel': (m, n) => `+ ${m} Leerfahrt${n > 1 ? `, × ${n} Durchgänge` : ''}`,
     'lz.hint': (v, n, pct) => `Vorschlag: ${v} mm/s, ${n} ${n > 1 ? 'Durchgänge' : 'Durchgang'}, ${pct} % Leistung`,
     'lz.tip.pmma': 'Acryl: Ein kräftiger, eher langsamer Durchgang gibt die klare, polierte Kante. Mehrere Durchgänge machen sie matt oder stufig, also nur, wenn der Laser zu schwach ist. Mit laufender Luft wird die Kante etwas matter; trotzdem anlassen, sie hält Flammen klein und schützt die Linse.',
     'lz.tip.petg': 'PETG schmilzt leicht und zieht Fäden: ein zügiger Durchgang. Die Kante bleibt leicht matt, nicht poliert. Verschmelzen schmale Stege, 2 Durchgänge mit etwa doppeltem Tempo versuchen.',
     'lz.tip.plywood': 'Sperrholz: Ein Durchgang verkohlt die Kante weniger als mehrere langsame. Leim und Äste sind von Platte zu Platte verschieden.',
     'lz.tip.mdf': 'MDF: Ein Durchgang mit guter Absaugung – es raucht stark.',
-    'lz.tip.all': 'Dichtes Muster? Die Wärme über die Reihenfolge verteilen (Spalten in 3 Gruppen). Das vorgeschlagene Tempo ist ein Startwert für CO₂-Laser – erst an Resten testen. Leere Felder bei Tempo und Durchgängen übernehmen es.',
+    'lz.tip.all': 'Dichtes Muster? Die Wärme über die Reihenfolge verteilen (Spalten in 3 Gruppen). Das vorgeschlagene Tempo ist ein Startwert für CO₂-Laser – erst an Resten testen. Leere Felder übernehmen den Vorschlag.',
     'pl.laser': (w, v, n, s, l) => `Laser: ${w} W, ${v} mm/s, ${n} ${n > 1 ? 'Durchgänge' : 'Durchgang'} · etwa ${s} für ${l} m Schnitt`,
     'info.cuts': 'Schnitte', 'info.cols': 'Spalten', 'info.seam': g => `Nahtlos: Steg horizontal ${g} mm`,
     'info.none': 'Keine Schnitte – Parameter anpassen',
-    'alert.none': 'Keine Schnitte zum Speichern.', 'alert.noParams': 'Diese Datei enthält keine Kerf-O-Matic-Parameter.', 'alert.stlLoad': 'STL-Dateien können die Parameter nicht speichern. Lade stattdessen SVG, OBJ oder PNG desselben Entwurfs.',
+    'alert.none': 'Keine Schnitte zum Speichern.', 'alert.noParams': 'Diese Datei enthält keine Kerf-O-Matic-Parameter.', 'alert.stlLoad': 'STL-Dateien können die Parameter nicht speichern. Lade stattdessen SVG, LightBurn, OBJ oder PNG desselben Entwurfs.',
 
     'layer.cuts': 'Schnitte', 'layer.border': 'Außenkontur', 'layer.engrave': 'Gravur', 'layer.params': 'Parameter',
     'pl.project': n => `Projekt: ${n}`,
@@ -1208,7 +1228,7 @@ const NUM = ['spreadBal', 'boardW', 'boardH', 'thick', 'slotH', 'slotW', 'gapY',
              'socketHole', 'ringW', 'spokes', 'spokeW', 'hubW', 'mountClear', 'tabCount', 'tabW', 'rim',
              'marginX', 'copies', 'testFrom', 'testTo', 'testCount', 'testW', 'testH'];
 const SEL = ['material', 'diaRef', 'shape', 'offsetMode', 'order', 'testParam', 'joint'];
-const CHK = ['seamless', 'openEdges', 'border', 'rotate', 'paramVisible', 'lampTabs', 'mountMarks', 'partMarks', 'diffuser', 'diffCut', 'nest'];
+const CHK = ['seamless', 'openEdges', 'border', 'rotate', 'paramVisible', 'lampTabs', 'mountMarks', 'partMarks', 'diffuser', 'diffCut', 'nest', 'testLaser'];
 const MODES = ['pattern', 'creative', 'mount', 'test'];
 // the cylinder the mount mode builds parts for comes from the last Simple/Creative design
 let shellMode = 'pattern';
@@ -1967,7 +1987,7 @@ function heatColor(rec, dMid, mat) {
 
 // ---------------------------------------------------------------- document
 // solid strip on test coupons for the engraved label (value, min. Ø, shape + slot values, project)
-const labelZone = p => 10 + (specSplit(p) ? 3 : 0) + (p.project ? 3 : 0);
+const labelZone = p => 10 + (p.testLaser ? 3 : 0) + (specSplit(p) ? 3 : 0) + (p.project ? 3 : 0);
 // slot values engraved on a test strip; split over two lines when one line at the
 // smallest size would not fit along the strip (decided once for all strips)
 const specParts = q => [`${shapeName(q.shape)} L ${fmt(q.slotH)} W ${fmt(q.slotW)}`, `Gap V ${fmt(q.gapY)} H ${fmt(q.gapX)}`];
@@ -2477,7 +2497,7 @@ function buildDoc(p) {
         return [out, fs];
       };
       // x = baseline; rotated text extends ≈ 0.75 × font size to the left of it
-      const rows = [[head, 3.2, 2.6], ...spec.map(sp => [sp, 2.8, 2.2]), [p.project, 2.8, 2.2]];
+      const rows = [[head, 3.2, 2.6], ...spec.map(sp => [sp, 2.8, 2.2]), ...(p.testLaser ? [[laserLine(p), 2.8, 2.2]] : []), [p.project, 2.8, 2.2]];
       rows.forEach(([txt, fs0, min], j) => {
         const x = 3.3 + j * 3.1 + (j ? 0.2 : 0);
         if (!txt) return;
@@ -3430,6 +3450,226 @@ function drawSnap(camera, w, h) {
   drawRenderer.render(three.scene, camera);
   return drawRenderer.domElement.toDataURL('image/png');
 }
+// ---------------------------------------------------------------- LightBurn project
+// .lbrn is plain XML and, unlike .lbrn2, spells out every point; LightBurn opens both.
+// There is no published description: this follows files LightBurn wrote and the
+// exporter of msr-boxmaker (github.com/Multipad-cyber/msr-boxmaker, MIT License,
+// Copyright (c) 2026 boxmaker contributors; full text in THIRD-PARTY-NOTICES.md).
+// Not affiliated with or endorsed by LightBurn Software.
+// Layers run in this order; `i` is LightBurn's colour number (30 = tool layer T1, never cut).
+const LB_LAYERS = [
+  { k: 'mark', i: 1 }, { k: 'groove', i: 3, scan: true }, { k: 'cut', i: 2 }, { k: 'outline', i: 0 },
+  { k: 'back', i: 5, scan: true, off: true }, { k: 'diff', i: 6, off: true }, { k: 'info', i: 30, tool: true }
+];
+// Power, speed and passes per layer. Cutting: the app's values. Engraving: estimated from
+// the energy of the cut – lines about 0.3 mm deep, the groove a third of the thickness
+// (0.1 mm line distance, half a kerf). The diffuser is another material: nothing to suggest.
+function lbSettings(p) {
+  const s = laserSetting(p), v1 = s.v / s.n, th = Math.max(0.5, p.thick || 3);
+  const at = (pw, k) => ({ pw, v: Math.round(clamp(v1 * pw / s.pw * k, 5, 300)), n: 1 });
+  const cut = { pw: s.pw, v: s.v, n: s.n }, groove = at(40, 6);
+  return { mark: at(20, th / 0.3), groove, back: groove, cut, outline: cut };
+}
+// Single-stroke letters: engraved as lines, so they need no installed font and no slow
+// filling. This notice has to stay with the font data:
+// The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the
+// U. S. National Bureau of Standards. The format of the Font data in this distribution
+// was originally created by James Hurt, Cognition, Inc., 900 Technology Park Drive,
+// Billerica, MA 01821 (mit-eddie!ci-dandelion!hurt).
+const HERSHEY = "JZ|MWRFRT RRYQZR[SZRY|JZNFNM RVFVM|H]SBLb RYBRb RLOZO RKUYU|H\\PBP_ RTBT_ RYIWGTFPFMGKIKKLMMNOOUQWRXSYUYXWZT[P[MZKX|F^[FI[ RNFPHPJOLMMKMIKIIJGLFNFPGSHVHYG[F RWTUUTWTYV[X[ZZ[X[VYTWT|E_\\O\\N[MZMYNXPVUTXRZP[L[JZIYHWHUISJRQNRMSKSIRGPFNGMIMKNNPQUXWZY[[[\\Z\\Y|MWRHQGRFSGSIRKQL|KYVBTDRGPKOPOTPYR]T`Vb|KYNBPDRGTKUPUTTYR]P`Nb|JZRFRR RMIWO RWIMO|E_RIR[ RIR[R|MWSZR[QZRYSZS\\R^Q_|E_IR[R|MWRYQZR[SZRY|G][BIb|H\\QFNGLJKOKRLWNZQ[S[VZXWYRYOXJVGSFQF|H\\NJPISFS[|H\\LKLJMHNGPFTFVGWHXJXLWNUQK[Y[|H\\MFXFRNUNWOXPYSYUXXVZS[P[MZLYKW|H\\UFKTZT RUFU[|H\\WFMFLOMNPMSMVNXPYSYUXXVZS[P[MZLYKW|H\\XIWGTFRFOGMJLOLTMXOZR[S[VZXXYUYTXQVOSNRNOOMQLT|H\\YFO[ RKFYF|H\\PFMGLILKMMONSOVPXRYTYWXYWZT[P[MZLYKWKTLRNPQOUNWMXKXIWGTFPF|H\\XMWPURRSQSNRLPKMKLLINGQFRFUGWIXMXRWWUZR[P[MZLX|MWRMQNROSNRM RRYQZR[SZRY|MWRMQNROSNRM RSZR[QZRYSZS\\R^Q_|F^ZIJRZ[|E_IO[O RIU[U|F^JIZRJ[|I[LKLJMHNGPFTFVGWHXJXLWNVORQRT RRYQZR[SZRY|E`WNVLTKQKOLNMMPMSNUPVSVUUVS RQKOMNPNSOUPV RWKVSVUXVZV\\T]Q]O\\L[JYHWGTFQFNGLHJJILHOHRIUJWLYNZQ[T[WZYYZX RXKWSWUXV|I[RFJ[ RRFZ[ RMTWT|G\\KFK[ RKFTFWGXHYJYLXNWOTP RKPTPWQXRYTYWXYWZT[K[|H]ZKYIWGUFQFOGMILKKNKSLVMXOZQ[U[WZYXZV|G\\KFK[ RKFRFUGWIXKYNYSXVWXUZR[K[|H[LFL[ RLFYF RLPTP RL[Y[|HZLFL[ RLFYF RLPTP|H]ZKYIWGUFQFOGMILKKNKSLVMXOZQ[U[WZYXZVZS RUSZS|G]KFK[ RYFY[ RKPYP|NVRFR[|JZVFVVUYTZR[P[NZMYLVLT|G\\KFK[ RYFKT RPOY[|HYLFL[ RL[X[|F^JFJ[ RJFR[ RZFR[ RZFZ[|G]KFK[ RKFY[ RYFY[|G]PFNGLIKKJNJSKVLXNZP[T[VZXXYVZSZNYKXIVGTFPF|G\\KFK[ RKFTFWGXHYJYMXOWPTQKQ|G]PFNGLIKKJNJSKVLXNZP[T[VZXXYVZSZNYKXIVGTFPF RSWY]|G\\KFK[ RKFTFWGXHYJYLXNWOTPKP RRPY[|H\\YIWGTFPFMGKIKKLMMNOOUQWRXSYUYXWZT[P[MZKX|JZRFR[ RKFYF|G]KFKULXNZQ[S[VZXXYUYF|I[JFR[ RZFR[|F^HFM[ RRFM[ RRFW[ R\\FW[|H\\KFY[ RYFK[|I[JFRPR[ RZFRP|H\\YFK[ RKFYF RK[Y[|KYOBOb RPBPb ROBVB RObVb|KYKFY^|KYTBTb RUBUb RNBUB RNbUb|JZPLRITL RMORJWO RRJR[|JZJ]Z]|MWSFRGQIQKRLSKRJ|I\\XMX[ RXPVNTMQMONMPLSLUMXOZQ[T[VZXX|H[LFL[ RLPNNPMSMUNWPXSXUWXUZS[P[NZLX|I[XPVNTMQMONMPLSLUMXOZQ[T[VZXX|I\\XFX[ RXPVNTMQMONMPLSLUMXOZQ[T[VZXX|I[LSXSXQWOVNTMQMONMPLSLUMXOZQ[T[VZXX|MYWFUFSGRJR[ ROMVM|I\\XMX]W`VaTbQbOa RXPVNTMQMONMPLSLUMXOZQ[T[VZXX|I\\MFM[ RMQPNRMUMWNXQX[|NVQFRGSFREQF RRMR[|MWRFSGTFSERF RSMS^RaPbNb|IZMFM[ RWMMW RQSX[|NVRFR[|CaGMG[ RGQJNLMOMQNRQR[ RRQUNWMZM\\N]Q][|I\\MMM[ RMQPNRMUMWNXQX[|I\\QMONMPLSLUMXOZQ[T[VZXXYUYSXPVNTMQM|H[LMLb RLPNNPMSMUNWPXSXUWXUZS[P[NZLX|I\\XMXb RXPVNTMQMONMPLSLUMXOZQ[T[VZXX|KXOMO[ ROSPPRNTMWM|J[XPWNTMQMNNMPNRPSUTWUXWXXWZT[Q[NZMX|MYRFRWSZU[W[ ROMVM|I\\MMMWNZP[S[UZXW RXMX[|JZLMR[ RXMR[|G]JMN[ RRMN[ RRMV[ RZMV[|J[MMX[ RXMM[|JZLMR[ RXMR[P_NaLbKb|J[XMM[ RMMXM RM[X[|KYTBRCQDPFPHQJRKSMSOQQ RRCQEQGRISJTLTNSPORSTTVTXSZR[Q]Q_Ra RQSSUSWRYQZP\\P^Q`RaTb|NVRBRb|KYPBRCSDTFTHSJRKQMQOSQ RRCSESGRIQJPLPNQPURQTPVPXQZR[S]S_Ra RSSQUQWRYSZT\\T^S`RaPb|F^IUISJPLONOPPTSVTXTZS[Q RISJQLPNPPQTTVUXUZT[Q[O".split('|');
+// lines of a text in em units: x from 0, y down from the baseline; as wide as `width`
+function strokeText(str, width) {
+  const map = { '–': '-', '—': '-', '…': '...', '×': 'x', 'ß': 'ss', '“': '"', '”': '"', '„': '"', '’': "'", '₂': '2', 'Ø': 'O', 'ø': 'o' };
+  const lines = [], K = 0.716 / 21;   // capital height of Arial / of these letters
+  let x = 0, prev = 0, lastW = 0;
+  for (const ch of [...str.replace(/./gu, c => map[c] ?? c).normalize('NFD')]) {
+    if (ch === '\u0308') { const y = prev < 97 ? -22.5 : -17, c = x - lastW / 2; for (const d of [-3, 3]) lines.push([[c + d, y], [c + d, y - 2]]); continue; }
+    if (/\p{M}/u.test(ch)) continue;   // other accents are left out
+    if (ch === '·') { lines.push([[x + 4, -7], [x + 6, -7]]); x += 10; lastW = 10; continue; }
+    if (ch === '°') { lines.push([[4, -21], [7, -18], [4, -15], [1, -18], [4, -21]].map(([a, b]) => [a + x, b])); x += 8; lastW = 8; continue; }
+    const n = ch.codePointAt(0), g = HERSHEY[n - 32] || HERSHEY[31];   // "?" for anything else
+    const c = i => g.charCodeAt(i) - 82, L = c(0);
+    let line = [];
+    for (let i = 2; i < g.length; i += 2) {
+      if (g[i] === ' ') { if (line.length > 1) lines.push(line); line = []; } else line.push([x + c(i) - L, c(i + 1) - 9]);
+    }
+    if (line.length > 1) lines.push(line);
+    lastW = c(1) - L; x += lastW; prev = n;
+  }
+  const sx = x ? Math.min(K, width / x) : K;
+  return { w: x * sx, lines: lines.map(l => l.map(([a, b]) => [a * sx, b * K])) };
+}
+// An SVG element as curves: sub-paths of points, each with the two control points of the
+// piece that leaves it (null = straight). Arcs stay smooth instead of many short lines.
+function vecPaths(el) {
+  const num = a => +el.getAttribute(a) || 0, tag = el.tagName, out = [];
+  let cur = null;
+  const move = (x, y) => { cur = { v: [[x, y]], c: [], closed: false }; out.push(cur); };
+  const to = (x, y, c = null) => { const [a, b] = cur.v[cur.v.length - 1]; if (Math.hypot(x - a, y - b) < 1e-7) return; cur.c.push(c); cur.v.push([x, y]); };
+  const arc = (r, large, sweep, x1, y1) => {
+    const [x0, y0] = cur.v[cur.v.length - 1], dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy);
+    if (d < 1e-9) return;
+    r = Math.max(r, d / 2);
+    const h = Math.sqrt(Math.max(0, r * r - d * d / 4)), sgn = large !== sweep ? 1 : -1;
+    const cx = (x0 + x1) / 2 - sgn * h * dy / d, cy = (y0 + y1) / 2 + sgn * h * dx / d, a0 = Math.atan2(y0 - cy, x0 - cx);
+    let da = Math.atan2(y1 - cy, x1 - cx) - a0;
+    if (sweep && da < 0) da += 2 * Math.PI;
+    if (!sweep && da > 0) da -= 2 * Math.PI;
+    turn(cx, cy, r, r, a0, da, x1, y1);
+  };
+  const turn = (cx, cy, rx, ry, a0, da, x1, y1) => {
+    const n = Math.ceil(Math.abs(da) / (Math.PI / 2) - 1e-6), s = da / n, k = 4 / 3 * Math.tan(s / 4);
+    const at = a => [cx + rx * Math.cos(a), cy + ry * Math.sin(a)], tan = a => [-rx * Math.sin(a) * k, ry * Math.cos(a) * k];
+    for (let i = 0; i < n; i++) {
+      const a = a0 + s * i, b = a + s, P = at(a), Q = i === n - 1 ? [x1, y1] : at(b), ta = tan(a), tb = tan(b);
+      to(Q[0], Q[1], [P[0] + ta[0], P[1] + ta[1], Q[0] - tb[0], Q[1] - tb[1]]);
+    }
+  };
+  if (tag === 'line') { move(num('x1'), num('y1')); to(num('x2'), num('y2')); }
+  else if (tag === 'polyline' || tag === 'polygon') {
+    el.getAttribute('points').trim().split(/\s+/).map(q => q.split(',').map(Number)).forEach(([x, y], i) => i ? to(x, y) : move(x, y));
+    cur.closed = tag === 'polygon';
+  } else if (tag === 'ellipse' || tag === 'circle') {
+    const rx = num(tag === 'circle' ? 'r' : 'rx'), ry = num(tag === 'circle' ? 'r' : 'ry'), cx = num('cx'), cy = num('cy');
+    move(cx + rx, cy); turn(cx, cy, rx, ry, 0, 2 * Math.PI, cx + rx, cy); cur.closed = true;
+  } else if (tag === 'rect') {
+    const x = num('x'), y = num('y'), w = num('width'), h = num('height'), r = Math.min(num('rx'), w / 2, h / 2);
+    move(x + r, y); to(x + w - r, y); if (r) arc(r, 0, 1, x + w, y + r);
+    to(x + w, y + h - r); if (r) arc(r, 0, 1, x + w - r, y + h);
+    to(x + r, y + h); if (r) arc(r, 0, 1, x, y + h - r);
+    to(x, y + r); if (r) arc(r, 0, 1, x + r, y);
+    cur.closed = true;
+  } else if (tag === 'path') {
+    // absolute M, L, H, V, A, Z (all our generators write these)
+    const tok = el.getAttribute('d').match(/[MLHVAZ]|-?[\d.]+(?:e-?\d+)?/gi) || [];
+    let i = 0, cmd = '';
+    const n = () => +tok[i++], here = () => cur.v[cur.v.length - 1];
+    while (i < tok.length) {
+      if (/[A-Z]/i.test(tok[i])) cmd = tok[i++].toUpperCase();
+      if (cmd === 'Z') cur.closed = true;
+      else if (cmd === 'M') { move(n(), n()); cmd = 'L'; }
+      else if (cmd === 'L') to(n(), n());
+      else if (cmd === 'H') to(n(), here()[1]);
+      else if (cmd === 'V') to(here()[0], n());
+      else if (cmd === 'A') { const r = n(); n(); n(); arc(r, n(), n(), n(), n()); }
+      else i++;
+    }
+  }
+  // a loop that comes back to its start is closed there, without a doubled point
+  for (const q of out) {
+    const a = q.v[0], b = q.v[q.v.length - 1];
+    if (q.v.length > 2 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-5) { q.v.pop(); q.closed = true; }
+    else if (q.closed) q.c.push(null);
+  }
+  return out.filter(q => q.v.length > 1);
+}
+// The design as shapes per object and layer, in millimetres with y down
+function lbObjects(p, design) {
+  const doc = outDoc(design), host = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  // elements with their transforms applied; engraved rings are filled, all the rest are lines
+  const read = (list, layer) => {
+    const out = [];
+    host.innerHTML = `<g${rotTransform(doc)}>${list.join('')}</g>`;
+    const walk = (el, m) => {
+      const own = el.transform?.baseVal.consolidate()?.matrix;
+      if (own) m = m.multiply(own);
+      const pt = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+      if (el.tagName === 'g') { for (const c of el.children) walk(c, m); return; }
+      if (el.tagName === 'text') {
+        const fs = +el.getAttribute('font-size') || 3, s = strokeText(el.textContent, textWidth(el.textContent, 1));
+        const x0 = (+el.getAttribute('x') || 0) - (el.getAttribute('text-anchor') === 'middle' ? s.w * fs / 2 : 0);
+        const y0 = (+el.getAttribute('y') || 0) + (el.getAttribute('dominant-baseline') === 'central' ? 0.358 * fs : 0);
+        for (const l of s.lines) out.push({ layer, v: l.map(([x, y]) => pt(x0 + x * fs, y0 + y * fs)), c: l.slice(1).map(() => null), closed: false });
+        return;
+      }
+      const to = layer === 'mark' && el.getAttribute('fill-rule') === 'evenodd' ? 'groove' : layer;
+      for (const q of vecPaths(el)) out.push({ layer: to, closed: q.closed, v: q.v.map(a => pt(...a)), c: q.c.map(c => c && [...pt(c[0], c[1]), ...pt(c[2], c[3])]) });
+    };
+    walk(host.firstChild, host.createSVGMatrix());
+    return out;
+  };
+  const object = o => [...read(o.engrave, 'mark'), ...read(o.cuts, 'cut'), ...read(o.outer, 'outline')];
+  let main;
+  if (design.mount) {
+    const sd = doc.mount?.shade;
+    main = [...(doc.objects || []), ...(sd ? [{ engrave: sd.engrave, cuts: sd.cuts, outer: sd.border }] : []),
+      ...(doc.mount?.parts || []).map(q => ({ engrave: q.engrave || [], cuts: q.els.holes, outer: q.els.outer }))].map(object);
+  } else main = [object({ engrave: doc.labels, cuts: doc.cuts, outer: doc.borders })];
+  const extra = [read(doc.back || [], 'back'), read((doc.diff || []).filter(e => e.startsWith('<rect')), 'diff'),
+    read([...(doc.sheet ? [`<rect x="0" y="0" width="${f(doc.sheet.w)}" height="${f(doc.sheet.h)}"/>`] : []), ...(doc.notes || [])], 'info')];
+  return { doc, main: main.filter(g => g.length), extra: extra.filter(g => g.length) };
+}
+// what to know before starting: shown in the app and by LightBurn when it opens the file
+function lbNotes(p, design) {
+  const doc = outDoc(design), s = laserSetting(p), off = [];
+  if (doc.back?.length) off.push(t('lb.back'));
+  if (doc.diff?.length) off.push(t('lb.diff'));
+  return [t('lb.check', fmt(laser.w), `${matOf(p).name}, ${fmt(p.thick)} mm`, s.own), ...(p.order !== 'none' ? [t('lb.order')] : []),
+    ...(p.kerf ? [t('lb.kerf', fmt(p.kerf))] : []), ...(off.length ? [t('lb.off', off.join(', '))] : [])];
+}
+function buildLightBurn(p, design) {
+  const { doc, main, extra } = lbObjects(p, design), set = lbSettings(p), layerOf = k => LB_LAYERS.find(l => l.k === k);
+  // Lower left corner: the sheet at 0, a single design 5 mm in (less if the bed is tight).
+  // The diffuser sheets stay below it, off the bed, until they are moved there.
+  let x0 = Infinity, x1 = -Infinity, y1 = -Infinity, y0 = Infinity;
+  if (doc.sheet) { x0 = 0; y1 = doc.sheet.h; }
+  else for (const g of main) for (const q of g) q.v.forEach((a, i) => {
+    const c = q.c[i], b = q.v[(i + 1) % q.v.length], B = (u, v, w, z, t) => (1 - t) ** 3 * u + 3 * (1 - t) ** 2 * t * v + 3 * (1 - t) * t * t * w + t ** 3 * z;
+    for (const [x, y] of c ? [a, ...[1, 2, 3, 4, 5, 6, 7].map(j => [B(a[0], c[0], c[2], b[0], j / 8), B(a[1], c[1], c[3], b[1], j / 8)])] : [a]) {   // curves bulge past their points
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+  });
+  const pad = (bed, size) => doc.sheet ? 0 : clamp((bed - size) / 2, 0, 5);
+  const dx = pad(laser.bed[0], x1 - x0) - x0, dy = pad(laser.bed[1], y1 - y0) + y1, X = x => f(x + dx), Y = y => f(dy - y);
+  const used = new Set(), out = [];
+  const shape = q => {
+    const n = q.v.length, m = q.closed ? n : n - 1;
+    used.add(q.layer);
+    out.push(`<Shape Type="Path" CutIndex="${layerOf(q.layer).i}">`, '<XForm>1 0 0 1 0 0</XForm>');
+    q.v.forEach(([x, y], i) => {
+      const a = i < m ? q.c[i] : null, b = i ? q.c[i - 1] : q.closed ? q.c[n - 1] : null;   // leaving and arriving piece
+      out.push(`<V vx="${X(x)}" vy="${Y(y)}"${a ? ` c0x="${X(a[0])}" c0y="${Y(a[1])}"` : ''}${b ? ` c1x="${X(b[2])}" c1y="${Y(b[3])}"` : ''}/>`);
+    });
+    for (let i = 0; i < m; i++) out.push(`<P T="${q.c[i] ? 'B' : 'L'}" p0="${i}" p1="${(i + 1) % n}"/>`);
+    out.push('</Shape>');
+  };
+  for (const g of [...main, ...extra]) {
+    out.push('<Shape Type="Group">', '<XForm>1 0 0 1 0 0</XForm>', '<Children>');
+    g.forEach(shape);
+    out.push('</Children>', '</Shape>');
+  }
+  const val = (k, v) => `<${k} Value="${v}"/>`, settings = [];
+  LB_LAYERS.filter(l => used.has(l.k)).forEach((l, i) => {
+    const s = set[l.k];
+    settings.push(`<CutSetting type="${l.tool ? 'Tool' : l.scan ? 'Scan' : 'Cut'}">`, val('index', l.i), val('name', esc(t('lb.' + l.k))));
+    if (s) settings.push(val('minPower', f(s.pw)), val('maxPower', f(s.pw)), val('minPower2', f(s.pw)), val('maxPower2', f(s.pw)), val('speed', f(s.v)), val('numPasses', s.n));
+    if (l.scan) settings.push(val('interval', 0.1));
+    if (!l.tool) settings.push(val('kerf', 0), val('runBlower', 1), val('doOutput', l.off ? 0 : 1));
+    settings.push(val('hide', 0), val('priority', i), '</CutSetting>');
+  });
+  // layer by layer; with a cut order of ours the file order has to stay, otherwise LightBurn plans the path
+  const free = p.order === 'none' ? 1 : 0;
+  const prefs = { ByLayer: 0, ByGroup: -1, ByPriority: 1, WhichDirection: 0, InnerToOuter: free, ByDirection: 0, ReduceTravel: free, HideBacklash: 0,
+    ReduceDirChanges: 0, ChooseCorners: 0, AllowReverse: 1, RemoveOverlaps: 0, OptimalEntryPoint: free };
+  const text = ['Kerf-O-Matic v' + VERSION, `${matOf(p).name}, ${fmt(p.thick)} mm`,
+    ...LB_LAYERS.filter(l => used.has(l.k) && set[l.k]).map(l => `${t('lb.' + l.k)}: ${t('lb.set', fmt(set[l.k].pw), fmt(set[l.k].v), set[l.k].n)}`), '', ...lbNotes(p, design)].join('\n');
+  return ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<LightBurnProject AppVersion="1.0.06" FormatVersion="0" MaterialHeight="0" MirrorX="False" MirrorY="False">',
+    `<!-- kerf-params: ${paramsJSON(p).replace(/--/g, '-\\u002d')} -->`,   // for Load; "--" is not allowed in a comment
+    '<UIPrefs>', ...Object.entries(prefs).map(([k, v]) => val('Optimize_' + k, v)), '</UIPrefs>',
+    ...settings, ...out, `<Notes ShowOnLoad="1" Notes="${esc(text).replace(/\n/g, '&#10;')}"/>`, '</LightBurnProject>', ''].join('\n');
+}
+// With LightBurn chosen: what goes into the file, and that it needs a look before cutting
+function updateLbInfo() {
+  const box = $('lbInfo');
+  box.hidden = saveFormat !== 'lbrn' || !last;
+  if (box.hidden) return;
+  const { p, doc } = last, s = lbSettings(p), od = outDoc(doc), ring = (od.labels || []).some(e => e.includes('evenodd'));
+  const rows = [...(od.labels?.length ? ['mark'] : []), ...(ring ? ['groove'] : []), 'cut'];
+  box.innerHTML = `<b>${esc(t('lb.title'))}</b><br>` + rows.map(k => `${esc(t('lb.' + k))}: ${esc(t('lb.set', fmt(s[k].pw), fmt(s[k].v), s[k].n))}`).join('<br>') +
+    lbNotes(p, doc).map((x, i) => `<p${i ? '' : ' class="warn"'}>${esc(x)}</p>`).join('');
+}
+
 // ---- share link: the parameters, deflated and base64url-encoded in the URL hash,
 // so a QR code on the drawing opens the lamp in the web app
 const APP_URL = 'https://sonarkon.github.io/Kerf-O-Matic/';
@@ -3438,7 +3678,7 @@ const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').
 async function shareUrl(p) {
   const meta = JSON.parse(paramsJSON(p));
   // what the lamp does not need (and images, which never fit into a QR code)
-  for (const k of ['generator', 'unit', 'version', ...(meta.mode === 'test' ? [] : ['testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testParam'])]) delete meta[k];
+  for (const k of ['generator', 'unit', 'version', ...(meta.mode === 'test' ? [] : ['testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testParam', 'testLaser'])]) delete meta[k];
   if (meta.creative && meta.creative.mods?.some(m => m.img)) return null;
   // only what differs from the page's defaults (the link fills in the rest)
   const def = linkDefaults();
@@ -3462,8 +3702,9 @@ async function readShareHash() {
 }
 // the values the page starts with (as written in the HTML)
 // Links hold only what differs from these values, so they must never change:
-// "Open edges" was off by default when the first links and QR codes were made.
-const linkDefaults = () => ({ ...formDefaults(), openEdges: false });
+// "Open edges" was off by default when the first links and QR codes were made,
+// and test strips had no line with the laser settings.
+const linkDefaults = () => ({ ...formDefaults(), openEdges: false, testLaser: false });
 function formDefaults() {
   const d = {};
   for (const k of NUM) d[k] = parseFloat($(k).defaultValue) || 0;
@@ -3984,12 +4225,14 @@ function laserSuggest(p) {
   };
   const va = at(rows[0]), vb = at(rows[1]), ex = vb > 0 ? Math.max(0.5, Math.log(va / vb) / Math.log(tb / ta)) : 1.5;
   const one = va * Math.pow(ta / Math.max(0.5, p.thick || 3), ex), n = clamp(Math.ceil(3 / one), 1, 10), v = Math.min(200, one * n);
-  return { v: v >= 10 ? Math.round(v) : Math.round(v * 2) / 2 || 0.5, n, pct };
+  return { v: v >= 10 ? Math.round(v) : Math.round(v * 2) / 2 || 0.5, n, pct, pw: pct.split('–').reduce((a, x, i, l) => a + x / l.length, 0) };
 }
 function laserSetting(p) {
   const s = laserSuggest(p), own = laser.own[laserKey(p)] || {};
-  return { v: own.v || s.v, n: own.n || s.n, sug: s };
+  return { v: own.v || s.v, n: own.n || s.n, pw: own.p || s.pw, own: !!(own.v || own.n || own.p), sug: s };
 }
+// the settings as one engraved line, so a test strip tells how it was cut
+const laserLine = p => { const s = laserSetting(p); return `${fmt(s.pw)}% ${fmt(s.v)}mm/s ${s.n}x ${fmt(laser.w)}W`; };
 // zigzag through the columns: cuts whose centres share an x band, every other one upwards
 function zigzagOf(items, pitch) {
   const band = q => Math.round(q.x / pitch);
@@ -4029,7 +4272,9 @@ function updateLaser() {
   if (a !== $('lzW')) $('lzW').value = laser.w;
   if (a !== $('lzV')) $('lzV').value = own.v || '';
   if (a !== $('lzN')) $('lzN').value = own.n || '';
-  $('lzV').placeholder = sug.v; $('lzN').placeholder = sug.n;
+  if (a !== $('lzP')) $('lzP').value = own.p || '';
+  $('lzV').placeholder = sug.v; $('lzN').placeholder = sug.n; $('lzP').placeholder = sug.pw;
+  updateLbInfo();
   $('lzHint').textContent = t('lz.hint', sug.v, sug.n, sug.pct);
   $('lzTips').innerHTML = [t('lz.tip.' + matOf(p).base), t('lz.tip.all')].map(x => `<p>${esc(x)}</p>`).join('');
   const e = doc.count ? laserEstimate(p, doc) : null, m = x => fmt(+(x / 1000).toFixed(1)) + ' m';
@@ -4039,15 +4284,16 @@ function updateLaser() {
 // the estimate measures every cut: once per change, after the picture is up
 let laserTimer = 0;
 const laserSoon = () => { clearTimeout(laserTimer); laserTimer = setTimeout(updateLaser, 150); };
-for (const id of ['lzW', 'lzV', 'lzN']) $(id).addEventListener('input', () => {
+for (const id of ['lzW', 'lzV', 'lzN', 'lzP']) $(id).addEventListener('input', () => {
   if (!last) return;
   if (id === 'lzW') { const w = parseFloat($('lzW').value); if (w > 0) laser.w = clamp(w, 5, 1000); }
   else {
-    const k = laserKey(last.p), own = { ...laser.own[k] }, x = parseFloat($(id).value), key = id === 'lzV' ? 'v' : 'n';
-    if (x > 0) own[key] = key === 'n' ? clamp(Math.round(x), 1, 20) : x; else delete own[key];
-    if (own.v || own.n) laser.own[k] = own; else delete laser.own[k];
+    const k = laserKey(last.p), own = { ...laser.own[k] }, x = parseFloat($(id).value), key = { lzV: 'v', lzN: 'n', lzP: 'p' }[id];
+    if (x > 0) own[key] = key === 'n' ? clamp(Math.round(x), 1, 20) : key === 'p' ? Math.min(100, x) : x; else delete own[key];
+    if (own.v || own.n || own.p) laser.own[k] = own; else delete laser.own[k];
   }
   try { localStorage.setItem('kerf-laser', JSON.stringify(laser)); } catch (e) {}
+  if (last.p.mode === 'test' && last.p.testLaser) render();   // the strips carry the settings
   updateLaser();
 });
 $('lzW').addEventListener('blur', () => updateLaser());
@@ -4100,7 +4346,7 @@ document.addEventListener('keydown', e => {
   if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
   const k = e.key.toLowerCase(), step = k === 'z' ? (e.shiftKey ? 1 : -1) : k === 'y' && e.ctrlKey ? 1 : 0;
   // text fields and the laser fields keep the browser's own undo
-  if (!step || e.target.matches?.('input[type=text], textarea, #lzW, #lzV, #lzN')) return;
+  if (!step || e.target.matches?.('input[type=text], textarea, #lzW, #lzV, #lzN, #lzP')) return;
   e.preventDefault();
   histGo(step);
 });
@@ -5094,7 +5340,7 @@ $('imgFile').onchange = e => { const file = e.target.files[0]; e.target.value = 
 
 // ---------------------------------------------------------------- export
 let saveFormat = 'svg';
-try { const f = localStorage.getItem('kerf-save'); if (['stl', 'obj', 'png'].includes(f)) saveFormat = f; } catch (e) {}
+try { const f = localStorage.getItem('kerf-save'); if (['lbrn', 'stl', 'obj', 'png'].includes(f)) saveFormat = f; } catch (e) {}
 // With PNG chosen: which texture the export makes, and a small preview of how it repeats.
 let pngTimer = 0, pngUrl = null, pngToken = 0;
 function updatePngInfo() {
@@ -5150,6 +5396,10 @@ async function exportAs(fmt) {
     download(new Blob([buildSVG(p, doc, url)], { type: 'image/svg+xml' }), fileName(p, doc));
     return;
   }
+  if (fmt === 'lbrn') {
+    download(new Blob([buildLightBurn(p, doc)], { type: 'application/xml' }), fileName(p, doc).replace(/\.svg$/, '.lbrn'));
+    return;
+  }
   if (p.mode === 'test') { alert(t('alert.stlTest')); return; }
   if (p.mode === 'mount' && fmt === 'png') { alert(t('alert.pngMount')); return; }
   const btn = $('saveBtn'), base = fileName(p, doc).replace(/\.svg$/, '');
@@ -5188,7 +5438,7 @@ $('saveMenu').addEventListener('click', e => {
   try { localStorage.setItem('kerf-save', saveFormat); } catch (err) {}
   toggleSaveMenu(false);
   updateSaveLabel();   // choosing only switches the format; the main button saves
-  updatePngInfo();
+  updatePngInfo(); updateLbInfo();
   $('saveBtn').focus();
 });
 document.addEventListener('click', e => { if (!e.target.closest('.savegroup')) toggleSaveMenu(false); });
@@ -5596,6 +5846,7 @@ $('loadFile').onchange = async e => {
   try {
     if (ext === 'png') json = pngParams(await file.arrayBuffer());
     else if (ext === 'obj') json = ((await file.text()).match(/^# kerf-params: (.*)$/m) || [])[1];
+    else if (ext === 'lbrn') json = ((await file.text()).match(/<!-- kerf-params: (.*?) -->/) || [])[1];
     else json = new DOMParser().parseFromString(await file.text(), 'image/svg+xml').getElementById('kerf-params')?.textContent;
     writeParams(JSON.parse(json));
     render();
