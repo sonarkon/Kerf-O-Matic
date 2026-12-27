@@ -360,7 +360,7 @@
       <label><span data-i18n="marginX"></span><input type="number" id="marginX" value="0" min="0" step="0.5"></label>
     </div>
     <div class="checks">
-      <label class="check"><input type="checkbox" id="openEdges"> <span data-i18n="openEdges"></span></label>
+      <label class="check"><input type="checkbox" id="openEdges" checked> <span data-i18n="openEdges"></span></label>
     </div>
     <div class="desc" data-modes="creative" data-i18n="cr.baseHint"></div>
   </details>
@@ -582,7 +582,7 @@
 
 <script>
 // date of the last update; shown in the footer and stored in every saved file
-const VERSION = '2026.12.23';
+const VERSION = '2026.12.27';
 const $ = id => document.getElementById(id);
 const f = v => +v.toFixed(4);              // compact number for SVG output
 const fmt = v => String(+(+v).toFixed(3)); // for filenames / labels
@@ -753,10 +753,10 @@ const STR = {
     'fi.useFlex': 'Turn on the Flex heatmap (thermometer, top right) to see where.',
     'fi.lg.ok': 'good', 'fi.lg.warn': 'borderline', 'fi.lg.bad': 'too high', 'fi.lg.rigid': 'rigid',
     'fi.rough': 'Rough estimate (torsion of the bridges); no substitute for a test strip.',
-    'fix.btn': 'Optimize', 'fix.title': 'First moves parts with tabs through the wall onto the best spot, opens the edges if solid strips there limit the bend, then lengthens the slots – and if needed shortens the vertical gap – just enough to reach “good”. Thickness and diameter stay.',
+    'fix.btn': 'Optimize', 'fix.title': 'First opens the edges if solid strips there would limit the bend, moves parts with tabs through the wall onto the best spot, then lengthens the slots – and if needed shortens the vertical gap – just enough to reach “good”. Thickness and diameter stay.',
     'fix.open': 'open edges on', 'fix.slotH': 'slot length', 'fix.part': n => `part ${n} offset`, 'fix.gapY': 'vertical gap', 'fix.undo': 'Undo',
     'fix.done': c => `Adjusted: ${c}.`,
-    'fix.none': d => `Not reachable by adjusting the slots (up to half the board height, vertical gap down to 1.5 mm). With the softest pattern found it is good from inner Ø ${d} mm – choose a larger diameter, thinner material or narrower bridges.`,
+    'fix.none': (d, open) => `Not reachable by adjusting the slots (up to half the board height, vertical gap down to 1.5 mm). With the softest pattern found${open ? ' (with open edges)' : ''} it is good from inner Ø ${d} mm – choose a larger diameter, thinner material or narrower bridges.`,
     'undo': 'Undo (Ctrl/Cmd + Z)', 'redo': 'Redo (Ctrl/Cmd + Shift + Z)',
     'sec.cal': 'Calibrate the material', 'cal.how': 'Bend every strip around smaller and smaller round objects. Enter the inner Ø at which it cracked, turned white or stayed bent.',
     'cal.d': 'Inner Ø (mm)', 'cal.res': 'Result', 'cal.broke': 'failed', 'cal.held': 'held', 'cal.empty': 'No results yet. The grey numbers show where the strips should fail with the present limits.',
@@ -973,10 +973,10 @@ const STR = {
     'fi.useFlex': 'Flex-Heatmap einschalten (Thermometer oben rechts), um zu sehen wo.',
     'fi.lg.ok': 'gut', 'fi.lg.warn': 'grenzwertig', 'fi.lg.bad': 'zu hoch', 'fi.lg.rigid': 'starr',
     'fi.rough': 'Grobe Abschätzung (Torsion der Stege), ersetzt keinen Teststreifen.',
-    'fix.btn': 'Optimieren', 'fix.title': 'Schiebt zuerst Teile mit Zapfen durch die Wand an die günstigste Stelle, öffnet die Ränder, wenn massive Streifen dort die Biegung begrenzen, verlängert dann die Schlitze – und verkürzt bei Bedarf den vertikalen Abstand – gerade so weit, dass es „gut“ ist. Dicke und Durchmesser bleiben.',
+    'fix.btn': 'Optimieren', 'fix.title': 'Öffnet zuerst die Ränder, wenn massive Streifen dort die Biegung begrenzen würden, schiebt Teile mit Zapfen durch die Wand an die günstigste Stelle, verlängert dann die Schlitze – und verkürzt bei Bedarf den vertikalen Abstand – gerade so weit, dass es „gut“ ist. Dicke und Durchmesser bleiben.',
     'fix.open': 'Ränder offen', 'fix.slotH': 'Schlitzlänge', 'fix.part': n => `Abstand Teil ${n}`, 'fix.gapY': 'vertikaler Abstand', 'fix.undo': 'Rückgängig',
     'fix.done': c => `Angepasst: ${c}.`,
-    'fix.none': d => `Mit den Schlitzen allein nicht erreichbar (höchstens halbe Plattenhöhe, vertikaler Abstand bis 1,5 mm). Mit dem weichsten gefundenen Muster ist es ab Innen-Ø ${d} mm gut – größeren Durchmesser, dünneres Material oder schmalere Stege wählen.`,
+    'fix.none': (d, open) => `Mit den Schlitzen allein nicht erreichbar (höchstens halbe Plattenhöhe, vertikaler Abstand bis 1,5 mm). Mit dem weichsten gefundenen Muster${open ? ' (mit offenen Rändern)' : ''} ist es ab Innen-Ø ${d} mm gut – größeren Durchmesser, dünneres Material oder schmalere Stege wählen.`,
     'undo': 'Rückgängig (Strg/Cmd + Z)', 'redo': 'Wiederholen (Strg/Cmd + Umschalt + Z)',
     'sec.cal': 'Material kalibrieren', 'cal.how': 'Jeden Streifen um immer kleinere runde Gegenstände biegen. Den Innen-Ø eintragen, bei dem er gerissen, weiß angelaufen oder krumm geblieben ist.',
     'cal.d': 'Innen-Ø (mm)', 'cal.res': 'Ergebnis', 'cal.broke': 'versagt', 'cal.held': 'gehalten', 'cal.empty': 'Noch keine Ergebnisse. Die grauen Zahlen zeigen, wo die Streifen mit den jetzigen Grenzen versagen müssten.',
@@ -2548,7 +2548,7 @@ function flexSummary(p, doc, bendPct = view3d.bend) {
   const rigid = doc.recs.filter(r => r.rigid && !r.wall).length;
   // a solid wall piece under a Lamp tab stays flat: its chord deviates from the circle by w²/(8R)
   const facet = doc.flex.tabSolid && isFinite(dMid) ? p.tabW * p.tabW / (4 * dMid) : 0;
-  return { eps, dMin, dMinInner: dMin - th, status: flexStatus(eps, mat), over, rigid, facet, strip: strip && strip.k > doc.flex.k ? strip : null };
+  return { eps, plate: th / dMid * 100, dMin, dMinInner: dMin - th, status: flexStatus(eps, mat), over, rigid, facet, strip: strip && strip.k > doc.flex.k ? strip : null };
 }
 
 const shapeName = k => t('shape.' + k);
@@ -3441,7 +3441,7 @@ async function shareUrl(p) {
   for (const k of ['generator', 'unit', 'version', ...(meta.mode === 'test' ? [] : ['testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testParam'])]) delete meta[k];
   if (meta.creative && meta.creative.mods?.some(m => m.img)) return null;
   // only what differs from the page's defaults (the link fills in the rest)
-  const def = formDefaults();
+  const def = linkDefaults();
   for (const k in def) if (meta[k] === def[k]) delete meta[k];
   if (!meta.project) delete meta.project;
   for (const q of meta.mountParts || []) for (const [k, v] of Object.entries(newPart(q.from === 'bottom' ? 'bottom' : 'top'))) if (k !== 'from' && JSON.stringify(q[k]) === JSON.stringify(v)) delete q[k];
@@ -3455,12 +3455,15 @@ async function readShareHash() {
   const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
   const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
   const json = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-  writeParams({ ...formDefaults(), ...JSON.parse(json) });
+  writeParams({ ...linkDefaults(), ...JSON.parse(json) });
   history.replaceState(null, '', location.pathname + location.search);   // from here on the normal saved state
   render();
   return true;
 }
 // the values the page starts with (as written in the HTML)
+// Links hold only what differs from these values, so they must never change:
+// "Open edges" was off by default when the first links and QR codes were made.
+const linkDefaults = () => ({ ...formDefaults(), openEdges: false });
 function formDefaults() {
   const d = {};
   for (const k of NUM) d[k] = parseFloat($(k).defaultValue) || 0;
@@ -4555,7 +4558,12 @@ function fitSummary(q) {
 function adjustPattern() {
   const p0 = readParams(), ok = matOf(p0).ok;
   let p = p0;
-  // 1. parts held by tabs through the wall: move each within half a row to where
+  // 1. where the plain board would be strained too much, so is any solid strip along
+  //    the edges – also one that only appears with longer slots: open the edges first,
+  //    otherwise the strip hides what the steps below improve
+  const opened = !p.openEdges && fitSummary(p).plate > ok;
+  if (opened) p = { ...p, openEdges: true };
+  // 2. parts held by tabs through the wall: move each within half a row to where
   //    its wall slots cost the least bending – before touching the slots
   const moved = [];
   if (Array.isArray(p.mountParts) && lampOnShade(p)) {
@@ -4572,9 +4580,6 @@ function adjustPattern() {
       if (bestO !== part.offset) { moved.push([i, part.offset, bestO]); p = with_(p, i, bestO); }
     });
   }
-  // 2. solid strips along the edges limit the bend: no slot length helps there, open edges do
-  const opened = !p.openEdges && !!fitSummary(p).strip;
-  if (opened) p = { ...p, openEdges: true };
   // remembers the softest valid variant, for the message when "good" is out of reach
   let soft = null;
   const fits = q => {
@@ -4605,7 +4610,7 @@ function adjustPattern() {
     if (fits(q)) { best = q; break; }
   }
   if (!best) {
-    fixNote = { html: `<p class="warn">${esc(t('fix.none', soft ? Math.ceil(soft.dMinInner) : '–'))}</p>`, after: JSON.stringify(p) };
+    fixNote = { html: `<p class="warn">${esc(t('fix.none', soft ? Math.ceil(soft.dMinInner) : '–', opened))}</p>`, after: JSON.stringify(p0) };
     render();
     return;
   }
