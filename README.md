@@ -24,7 +24,7 @@ A browser tool for laser-cut kerf bending (living hinge) patterns, made for **cy
 1. Enter the **width (= circumference)** and **height** of the board – or the diameter you want, and the width is calculated.
 2. Choose the **material** and its **thickness**, then a **shape** and the **slot** values.
 3. Check the **bendability** on the right and the preview (try *3D* and the lamp button).
-4. Cut a few strips in **Test Pattern** mode to find the right values for your material.
+4. Cut a few **test strips from this design** to find the laser speed and check that it holds.
 5. **Save SVG** and cut. For a lamp, switch to **Lamp** and save the complete cut set.
 
 Every section has a **↺** button that resets just that section to its defaults (for example only the lamp settings); *Reset settings* at the bottom resets everything.
@@ -35,7 +35,7 @@ Every section has a **↺** button that resets just that section to its defaults
 |---|---|
 | **Simple** | One even pattern across the board. |
 | **Creative** | Bands and modulators for lampshade designs on the same slot grid. |
-| **Test Pattern** | A set of labelled test strips that vary one value. |
+| **Test Pattern** | Labelled test strips from your design: find the laser speed, check the design, calibrate the material. |
 | **Lamp** | The parts for a pendant lamp (E27) around the Simple/Creative shade. |
 
 ### Simple
@@ -66,7 +66,15 @@ Everything from Simple, plus per-slot variation on the same grid, so the shade s
 
 ### Test Pattern
 
-- Strips that vary one value (horizontal gap, slot length, vertical gap or slot width) from *From* to *To*; *Count* can also be 1.
+Click **Test strips from this design** (next to the bendability values in Simple, Creative and Lamp), then work through the kinds of test in this order:
+
+1. **Laser: find the speed** – every strip is a piece of your design, cut at its own speed (by default 70–130 % of the suggestion). The speed is engraved; in the LightBurn project every strip is a layer with its speed, in the SVG a colour of its own to set by hand. Take the fastest strip that drops out on its own with clean bridges: *Use* makes its speed the setting for this material, thickness and laser power.
+2. **Check this design** – one strip cut out of your design where the strain is highest (with its bands, modulators, wall slots and the gap *Seamless* gives it). The app names the diameter it has to survive and where its limit is expected.
+3. **Calibrate the material** – a pattern chosen so that the strips should fail at about Ø 25–90 mm, where everyday objects are at hand. It depends only on the kind of material and the thickness, so the results stay valid whatever you design.
+
+**Own series** varies one value of your choice. *Back to the design* returns to where you came from. Strips get higher on their own when long slots need it (in an own series the app warns instead).
+
+- **Own series:** strips that vary one value (horizontal gap, slot length, vertical gap or slot width) from *From* to *To*; *Count* can also be 1.
 - Each strip is engraved with the varied value, all slot values (`Pill L 20 W 2 Gap V 4 H 2`), the laser settings (`90% 23mm/s 1x 90W`, can be switched off; they come from the *Cutting* section and are what the LightBurn export uses – with an SVG, set the same values in your laser software) and the project name – lines shrink to fit, and wrap on short strips.
 - The panel lists the smallest inner diameter per strip that should stay within the material's “good” range.
 - **Calibrate the material:** bend every strip around smaller and smaller round objects and enter the inner Ø at which it cracked, turned white or stayed bent (or *held*). The app turns that into strains with the same estimate it uses everywhere: *max* is 90 % of the weakest strip's strain, *good* 60 %. *Save as my material* stores the limits as an own material, so bendability and **Optimize** work with your sheet and laser instead of datasheet values. At least 3 failed strips are recommended; the app warns if there are fewer or if they disagree by more than 1.5×. Measurements stay in the browser.
