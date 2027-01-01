@@ -523,6 +523,7 @@
       <label><span data-i18n="lz.v"></span><input type="number" id="lzV" min="0.1" step="0.5" data-nomain></label>
       <label><span data-i18n="lz.n"></span><input type="number" id="lzN" min="1" max="20" step="1" data-nomain></label>
       <label><span data-i18n="lz.p"></span><input type="number" id="lzP" min="1" max="100" step="1" data-nomain></label>
+      <label class="span2"><span data-i18n="lz.max"></span><input type="number" id="lzM" min="10" max="100" step="5" data-nomain></label>
     </div>
     <div class="desc" id="lzHint"></div>
     <div class="info" id="lbInfo" style="margin-top:8px" hidden></div>
@@ -732,6 +733,7 @@ const STR = {
     'tk.cal.d': 'A pattern chosen so the strips should fail around everyday objects (about Ø 25–90 mm). It does not depend on your design.', 'tk.vary.d': 'All other values come from the fields below.',
     'testVa': 'Speed from (mm/s)', 'testVb': 'Speed to (mm/s)', 'toTest': 'Test strips from this design', 'testBack': m => `Back to the design (${m})`,
     'tn.h': (h, l) => `The strips are ${h} mm high, so that slots ${l} mm long still interlock.`, 'tn.apart': (l, h) => `Slots of ${l} mm cut the ${h} mm high strips apart. Make the strips higher.`,
+    'lz.max': 'Highest power allowed (%)', 'tl.none': 'Nothing cut through cleanly?', 'tl.slower': 'Make a slower card',
     'testVn': 'Number of speeds', 'testPa': 'Power from (%)', 'testPb': 'Power to (%)', 'testPn': 'Number of powers',
     'tl.title': 'Which field is best?', 'tl.how': 'Look for the fields whose slot pieces fall out on their own (with lines: light shines through) and whose bridges are clean and not melted. Click the fastest of them – or its neighbour one step slower, for some reserve.', 'tl.use': 'Use', 'tl.used': 'In use',
     'tl.svg': 'In the SVG every field has its own colour and layer name: you have to set speed and power for each. The LightBurn export already contains them.',
@@ -985,6 +987,7 @@ const STR = {
     'tk.cal.d': 'Ein Muster, das so gewählt ist, dass die Streifen an Alltagsgegenständen versagen sollten (etwa Ø 25–90 mm). Es hängt nicht von deinem Design ab.', 'tk.vary.d': 'Alle anderen Werte kommen aus den Feldern unten.',
     'testVa': 'Tempo von (mm/s)', 'testVb': 'Tempo bis (mm/s)', 'toTest': 'Teststreifen aus diesem Design', 'testBack': m => `Zurück zum Design (${m})`,
     'tn.h': (h, l) => `Die Streifen sind ${h} mm hoch, damit ${l} mm lange Schlitze noch ineinandergreifen.`, 'tn.apart': (l, h) => `Schlitze mit ${l} mm trennen die ${h} mm hohen Streifen durch. Streifen höher machen.`,
+    'lz.max': 'Höchste erlaubte Leistung (%)', 'tl.none': 'Kein Feld sauber durch?', 'tl.slower': 'Langsamere Karte erstellen',
     'testVn': 'Anzahl Tempi', 'testPa': 'Leistung von (%)', 'testPb': 'Leistung bis (%)', 'testPn': 'Anzahl Leistungen',
     'tl.title': 'Welches Feld ist das beste?', 'tl.how': 'Suche die Felder, deren Schlitzstücke von selbst herausfallen (bei Linien: Licht scheint durch) und deren Stege sauber und nicht verschmolzen sind. Klick auf das schnellste davon – oder für etwas Reserve auf das Feld eine Stufe langsamer.', 'tl.use': 'Übernehmen', 'tl.used': 'Aktiv',
     'tl.svg': 'Im SVG hat jedes Feld eine eigene Farbe und einen Ebenennamen: Tempo und Leistung musst du je Feld einstellen. Im LightBurn-Export sind sie schon eingetragen.',
@@ -2108,9 +2111,9 @@ function laserGrid(p) {
   const s = laserSuggest(p), c = s.v / s.n * laserSetting(p).n, np = clamp(Math.round(p.testPn), 1, 4), nv = clamp(p.testCount, 1, Math.min(8, Math.floor(CELL_COLORS.length / np)));
   const rv = v => v >= 10 ? Math.round(v) : Math.max(0.5, Math.round(v * 10) / 10), r5 = v => Math.round(v / 5) * 5;
   const row = (a, b, n, round) => [...new Set(Array.from({ length: n }, (_, i) => n === 1 ? a : i === 0 ? a : i === n - 1 ? b : round(a + (b - a) * i / (n - 1))))];
-  const auto = { va: rv(c * (nv > 1 ? 0.6 : 1)), vb: rv(c * 1.4), pa: Math.max(10, r5(s.pw - (np > 1 ? 15 : 0))), pb: Math.min(Math.max(90, s.pw), r5(s.pw + 15)) };
-  if (np > 1 && auto.pb - auto.pa < 30) auto.pa = auto.pb - 30;
-  const pc = v => clamp(v, 1, 100);
+  const auto = { va: rv(c * (nv > 1 ? 0.6 : 1)), vb: rv(c * 1.4), pa: Math.max(10, r5(Math.min(laser.max, s.pw) - (np > 1 ? 15 : 0))), pb: Math.min(laser.max, r5(s.pw + 15)) };
+  if (np > 1 && auto.pb - auto.pa < 30) auto.pa = Math.max(10, auto.pb - 30);
+  const pc = v => clamp(v, 1, laser.max);
   return { auto, v: row(p.testVa || auto.va, p.testVb || auto.vb, nv, rv), pw: row(pc(p.testPa || auto.pa), pc(p.testPb || auto.pb), np, Math.round) };
 }
 // The card: a field per speed and power with three columns of short slots, the middle one
@@ -3741,7 +3744,9 @@ function lbSettings(p, doc) {
   const s = laserSetting(p), v1 = s.v / s.n, th = Math.max(0.5, p.thick || 3);
   const at = (pw, k) => ({ pw, v: Math.round(clamp(v1 * pw / s.pw * k, 5, 300)), n: 1 });
   const cut = { pw: s.pw, v: s.v, n: s.n }, groove = at(40, 6);
-  return { mark: at(20, th / 0.3), groove, back: groove, cut, outline: cut, ...Object.fromEntries((doc?.strips || []).map((q, i) => ['s' + i, q.set])) };
+  // the laser test's card has to come out of the sheet: its outline takes the strongest setting on it
+  const q = doc?.strips, outline = q ? { ...cut, v: Math.min(...q.map(c => c.v)), pw: Math.max(...q.map(c => c.pw)) } : cut;
+  return { mark: at(20, th / 0.3), groove, back: groove, cut, outline, ...Object.fromEntries((doc?.strips || []).map((q, i) => ['s' + i, q.set])) };
 }
 // Single-stroke letters: engraved as lines, so they need no installed font and no slow
 // filling. This notice has to stay with the font data:
@@ -4494,7 +4499,7 @@ const LASER_V = {
 const LASER_TRAVEL = 300, LASER_ACC = 3000;   // jumps between cuts: mm/s and mm/s²
 // this belongs to the machine, not to the design: kept in the browser; speeds and
 // passes typed in are remembered per material, thickness and power
-let laser = { w: 90, own: {}, bed: [1140, 800], sheet: [1140, 800] };
+let laser = { w: 90, max: 90, own: {}, bed: [1140, 800], sheet: [1140, 800] };
 try { laser = { ...laser, ...JSON.parse(localStorage.getItem('kerf-laser')) }; } catch (e) {}
 const laserKey = p => `${p.material}|${p.thick}|${laser.w}`;
 // suggested speed and passes: linear between the table's powers, and with a power law
@@ -4514,7 +4519,7 @@ function laserSuggest(p) {
 }
 function laserSetting(p) {
   const s = laserSuggest(p), own = laser.own[laserKey(p)] || {};
-  return { v: own.v || s.v, n: own.n || s.n, pw: own.p || s.pw, own: !!(own.v || own.n || own.p), sug: s };
+  return { v: own.v || s.v, n: own.n || s.n, pw: Math.min(laser.max, own.p || s.pw), own: !!(own.v || own.n || own.p), sug: s };
 }
 // the settings as one engraved line, so a test strip tells how it was cut
 const laserLine = s => `${fmt(s.pw)}% ${fmt(s.v)}mm/s ${s.n}x ${fmt(laser.w)}W`;
@@ -4548,17 +4553,18 @@ function laserEstimate(p, design) {
     Object.assign(doc, { laserLen: len, laserTravel: travel, laserHop: hop });
   }
   const { v, n, sug } = laserSetting(p);
-  return { v, n, sug, len: doc.laserLen, travel: doc.laserTravel, sec: doc.strips ? doc.strips.reduce((a, q) => a + n * (doc.laserLen - 2 * (doc.w + doc.h)) / doc.strips.length / q.set.v, n * (doc.laserHop + 2 * (doc.w + doc.h) / v)) : n * (doc.laserLen / v + doc.laserHop) };
+  return { v, n, sug, len: doc.laserLen, travel: doc.laserTravel, sec: doc.strips ? doc.strips.reduce((a, q) => a + n * (doc.laserLen - 2 * (doc.w + doc.h)) / doc.strips.length / q.set.v, n * (doc.laserHop + 2 * (doc.w + doc.h) / Math.min(...doc.strips.map(q => q.v)))) : n * (doc.laserLen / v + doc.laserHop) };
 }
 const timeText = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
 function updateLaser() {
   if (!last) return;
   const { p, doc } = last, own = laser.own[laserKey(p)] || {}, sug = laserSuggest(p), a = document.activeElement;
   if (a !== $('lzW')) $('lzW').value = laser.w;
+  if (a !== $('lzM')) $('lzM').value = laser.max;
   if (a !== $('lzV')) $('lzV').value = own.v || '';
   if (a !== $('lzN')) $('lzN').value = own.n || '';
   if (a !== $('lzP')) $('lzP').value = own.p || '';
-  $('lzV').placeholder = sug.v; $('lzN').placeholder = sug.n; $('lzP').placeholder = sug.pw;
+  $('lzV').placeholder = sug.v; $('lzN').placeholder = sug.n; $('lzP').placeholder = Math.min(laser.max, sug.pw); $('lzP').max = laser.max;
   updateLbInfo();
   $('lzHint').textContent = t('lz.hint', sug.v, sug.n, sug.pct);
   $('lzTips').innerHTML = [t('lz.tip.' + matOf(p).base), t('lz.tip.all')].map(x => `<p>${esc(x)}</p>`).join('');
@@ -4569,19 +4575,20 @@ function updateLaser() {
 // the estimate measures every cut: once per change, after the picture is up
 let laserTimer = 0;
 const laserSoon = () => { clearTimeout(laserTimer); laserTimer = setTimeout(updateLaser, 150); };
-for (const id of ['lzW', 'lzV', 'lzN', 'lzP']) $(id).addEventListener('input', () => {
+for (const id of ['lzW', 'lzV', 'lzN', 'lzP', 'lzM']) $(id).addEventListener('input', () => {
   if (!last) return;
   if (id === 'lzW') { const w = parseFloat($('lzW').value); if (w > 0) laser.w = clamp(w, 5, 1000); }
+  else if (id === 'lzM') { const m = parseFloat($('lzM').value); if (m >= 10) laser.max = Math.min(100, m); }   // no cut in any export goes above this
   else {
     const k = laserKey(last.p), own = { ...laser.own[k] }, x = parseFloat($(id).value), key = { lzV: 'v', lzN: 'n', lzP: 'p' }[id];
-    if (x > 0) own[key] = key === 'n' ? clamp(Math.round(x), 1, 20) : key === 'p' ? Math.min(100, x) : x; else delete own[key];
+    if (x > 0) own[key] = key === 'n' ? clamp(Math.round(x), 1, 20) : key === 'p' ? Math.min(laser.max, x) : x; else delete own[key];
     if (own.v || own.n || own.p) laser.own[k] = own; else delete laser.own[k];
   }
   try { localStorage.setItem('kerf-laser', JSON.stringify(laser)); } catch (e) {}
   if (last.p.mode === 'test' && (last.p.testLaser || last.p.testKind === 'laser')) render();   // the strips carry the settings
   updateLaser();
 });
-$('lzW').addEventListener('blur', () => updateLaser());
+for (const id of ['lzW', 'lzP', 'lzM']) $(id).addEventListener('blur', () => updateLaser());
 for (const [id, k, i] of [['sheetW', 'sheet', 0], ['sheetH', 'sheet', 1], ['bedW', 'bed', 0], ['bedH', 'bed', 1]]) $(id).addEventListener('input', () => {
   const x = parseFloat($(id).value);
   if (!(x >= 10)) return;
@@ -5278,7 +5285,7 @@ function renderInfo(p, doc) {
       for (const [id, k] of [['testVa', 'va'], ['testVb', 'vb'], ['testPa', 'pa'], ['testPb', 'pb']]) $(id).placeholder = fmt(gr.auto[k]);
       html += `<b>${esc(t('tl.title'))}</b><table class="lgrid"><tr><th>mm/s</th>${gr.v.map(v => `<th>${fmt(v)}</th>`).join('')}</tr>` + gr.pw.map((pw, j) => `<tr><th>${fmt(pw)} %</th>` +
         gr.v.map((v, i) => { const on = taken && own.v === v && own.p === pw; return `<td><button type="button" data-cell="${j * gr.v.length + i}" class="${on ? 'on' : ''}" title="${esc(`${fmt(v)} mm/s · ${fmt(pw)} %`)}" aria-pressed="${on}">${on ? '✓' : ''}</button></td>`; }).join('') + '</tr>').join('') +
-        `</table>` + (taken ? `<p class="ok">${esc(t('tl.used'))}: ${fmt(cur.v)} mm/s · ${fmt(cur.pw)} %</p>` : '') + `<p>${esc(t('tl.how'))}</p>` + (saveFormat === 'lbrn' ? '' : `<p class="warn">${esc(t('tl.svg'))}</p>`);
+        `</table>` + (taken ? `<p class="ok">${esc(t('tl.used'))}: ${fmt(cur.v)} mm/s · ${fmt(cur.pw)} %</p>` : '') + `<p>${esc(t('tl.how'))}</p><p>${esc(t('tl.none'))} <a href="#" data-slower="1">${esc(t('tl.slower'))}</a></p>` + (saveFormat === 'lbrn' ? '' : `<p class="warn">${esc(t('tl.svg'))}</p>`);
     } else if (pn.kind === 'design') {
       if (!(pn.k > 0)) html += `<div class="stats"><div><span>${esc(t('td.need'))}</span><strong>Ø ${fmt(+pn.D.toFixed(1))} mm</strong></div></div><p class="warn">${esc(t('td.none'))}</p><p>${esc(t('td.how', fmt(+pn.D.toFixed(1))))}</p>`;
       else {
@@ -5476,6 +5483,14 @@ $('calRows').addEventListener('input', e => {
   for (const old of Object.keys(calib).slice(0, -30)) delete calib[old];
   try { localStorage.setItem('kerf-calib', JSON.stringify(calib)); } catch (err) {}
   renderCalib(last.p, last.doc);
+});
+// nothing cut through: the next card goes on below the slowest speed, near the highest power
+$('flexInfo').addEventListener('click', e => {
+  if (!e.target.dataset?.slower) return;
+  e.preventDefault();
+  const lo = Math.min(...last.doc.plan.card.grid.v), rd = v => v >= 4 ? Math.round(v) : Math.max(0.5, Math.round(v * 2) / 2);
+  Object.entries({ testVa: rd(lo * 0.4), testVb: rd(lo * 0.9), testCount: 6, testPa: laser.max - 10, testPb: laser.max, testPn: 2 }).forEach(([id, v]) => { $(id).value = v; });
+  render();
 });
 // take speed and power of the best field over for this material, thickness and power
 $('flexInfo').addEventListener('click', e => {
