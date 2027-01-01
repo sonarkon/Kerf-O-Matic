@@ -296,7 +296,7 @@
       </div>
     </div>
   </div>
-  <input type="file" id="loadFile" accept=".svg,.lbrn,.png,.obj,.stl,image/svg+xml,image/png" hidden>
+  <input type="file" id="loadFile" accept=".svg,.lbrn,.lbrn2,.png,.obj,.stl,image/svg+xml,image/png" hidden>
   <input type="file" id="imgFile" accept="image/*" hidden>
 </header>
 
@@ -724,7 +724,7 @@ const STR = {
     'lb.mark': 'Engrave lines', 'lb.groove': 'Engrave groove', 'lb.back': 'Groove, back side (flip parts)', 'lb.cut': 'Cut slots', 'lb.outline': 'Cut outline', 'lb.diff': 'Diffuser (other material)', 'lb.info': 'Info',
     'lb.title': 'LightBurn export: laser settings included',
     'lb.set': (p, v, n) => `${p} % · ${v} mm/s · ${n} ${n > 1 ? 'passes' : 'pass'}`,
-    'lb.check': (w, m, own) => `Check power and speed before you start! They are ${own ? 'partly your own values, partly ' : ''}guide values for a ${w} W CO₂ laser and ${m}, engraving is only estimated. Test on scrap and never leave the laser alone.`,
+    'lb.keep': 'Keep this link: with it Kerf-O-Matic can load the file as a project again, even after LightBurn has saved it.', 'lb.check': (w, m, own) => `Check power and speed before you start! They are ${own ? 'partly your own values, partly ' : ''}guide values for a ${w} W CO₂ laser and ${m}, engraving is only estimated. Test on scrap and never leave the laser alone.`,
     'lb.order': 'The cut order is set in the file: cut path optimization must stay off. Check it under “Optimization Settings”.',
     'lb.kerf': k => `The laser kerf (${k} mm) is already in the drawing: leave the kerf offset at 0.`,
     'lb.off': list => `Output is off for: ${list}. Switch it on for that job only.`,
@@ -996,7 +996,7 @@ const STR = {
     'lb.mark': 'Linien gravieren', 'lb.groove': 'Nut gravieren', 'lb.back': 'Nut Rückseite (Teile umdrehen)', 'lb.cut': 'Schlitze schneiden', 'lb.outline': 'Außenkontur schneiden', 'lb.diff': 'Diffusor (anderes Material)', 'lb.info': 'Info',
     'lb.title': 'LightBurn-Export: Laserwerte sind eingetragen',
     'lb.set': (p, v, n) => `${p} % · ${v} mm/s · ${n} ${n > 1 ? 'Durchgänge' : 'Durchgang'}`,
-    'lb.check': (w, m, own) => `Leistung und Tempo vor dem Start prüfen! Es sind ${own ? 'teils eigene Werte, teils ' : ''}Richtwerte für einen CO₂-Laser mit ${w} W und ${m}, die Gravur ist nur geschätzt. Erst an Resten testen und den Laser nie allein lassen.`,
+    'lb.keep': 'Diesen Link stehen lassen: Mit ihm öffnet Kerf-O-Matic die Datei wieder als Projekt, auch nach dem Speichern in LightBurn.', 'lb.check': (w, m, own) => `Leistung und Tempo vor dem Start prüfen! Es sind ${own ? 'teils eigene Werte, teils ' : ''}Richtwerte für einen CO₂-Laser mit ${w} W und ${m}, die Gravur ist nur geschätzt. Erst an Resten testen und den Laser nie allein lassen.`,
     'lb.order': 'Die Schnittreihenfolge steckt in der Datei: Die Pfadoptimierung muss aus bleiben. In den „Optimierungseinstellungen“ prüfen.',
     'lb.kerf': k => `Der Schnittspalt (${k} mm) ist schon in der Zeichnung: Kerf-Offset auf 0 lassen.`,
     'lb.off': list => `Ausgabe ist aus für: ${list}. Nur für diesen Arbeitsgang einschalten.`,
@@ -4003,7 +4003,8 @@ function lbNotes(p, design) {
   return [t('lb.check', fmt(laser.w), `${matOf(p).name}, ${fmt(p.thick)} mm`, s.own), ...(p.order !== 'none' || doc.strips ? [t('lb.order')] : []),
     ...(p.kerf ? [t('lb.kerf', fmt(p.kerf))] : []), ...(off.length ? [t('lb.off', off.join(', '))] : [])];
 }
-function buildLightBurn(p, design) {
+// `url`: the share link, kept in the notes: unlike the comment it stays when LightBurn saves the file
+function buildLightBurn(p, design, url) {
   const { doc, main, extra } = lbObjects(p, design), set = lbSettings(p, doc), layers = lbLayers(doc), layerOf = k => layers.find(l => l.k === k);
   // Lower left corner: the sheet at 0, a single design 5 mm in (less if the bed is tight).
   // The diffuser sheets stay below it, off the bed, until they are moved there.
@@ -4048,7 +4049,7 @@ function buildLightBurn(p, design) {
   const prefs = { ByLayer: 0, ByGroup: -1, ByPriority: 1, WhichDirection: 0, InnerToOuter: free, ByDirection: 0, ReduceTravel: free, HideBacklash: 0,
     ReduceDirChanges: 0, ChooseCorners: 0, AllowReverse: 1, RemoveOverlaps: 0, OptimalEntryPoint: free };
   const text = ['Kerf-O-Matic v' + VERSION, `${matOf(p).name}, ${fmt(p.thick)} mm`,
-    ...layers.filter(l => used.has(l.k) && set[l.k]).map(l => l.name || `${t('lb.' + l.k)}: ${t('lb.set', fmt(set[l.k].pw), fmt(set[l.k].v), set[l.k].n)}`), '', ...lbNotes(p, design)].join('\n');
+    ...layers.filter(l => used.has(l.k) && set[l.k]).map(l => l.name || `${t('lb.' + l.k)}: ${t('lb.set', fmt(set[l.k].pw), fmt(set[l.k].v), set[l.k].n)}`), '', ...lbNotes(p, design), ...(url ? ['', t('lb.keep'), url] : [])].join('\n');
   return ['<?xml version="1.0" encoding="UTF-8"?>',
     '<LightBurnProject AppVersion="1.0.06" FormatVersion="0" MaterialHeight="0" MirrorX="False" MirrorY="False">',
     `<!-- kerf-params: ${paramsJSON(p).replace(/--/g, '-\\u002d')} -->`,   // for Load; "--" is not allowed in a comment
@@ -4090,13 +4091,17 @@ async function shareUrl(p) {
   const packed = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
   return APP_URL + '#p=' + b64url(packed);
 }
+// the parameters packed in a share link
+async function unpackLink(code) {
+  const bin = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  const json = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  return { ...linkDefaults(), ...JSON.parse(json) };
+}
 async function readShareHash() {
   const m = location.hash.match(/^#p=([\w-]+)$/);
   if (!m) return false;
-  const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
-  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-  const json = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-  writeParams({ ...linkDefaults(), ...JSON.parse(json) });
+  writeParams(await unpackLink(m[1]));
   history.replaceState(null, '', location.pathname + location.search);   // from here on the normal saved state
   render();
   return true;
@@ -5970,7 +5975,8 @@ async function exportAs(fmt) {
     return;
   }
   if (fmt === 'lbrn') {
-    download(new Blob([buildLightBurn(p, doc)], { type: 'application/xml' }), lbFileName(p, doc));
+    const url = await shareUrl(p).catch(() => null);
+    download(new Blob([buildLightBurn(p, doc, url)], { type: 'application/xml' }), lbFileName(p, doc));
     return;
   }
   if (p.mode === 'test') { alert(t('alert.stlTest')); return; }
@@ -6420,7 +6426,13 @@ $('loadFile').onchange = async e => {
   try {
     if (ext === 'png') json = pngParams(await file.arrayBuffer());
     else if (ext === 'obj') json = ((await file.text()).match(/^# kerf-params: (.*)$/m) || [])[1];
-    else if (ext === 'lbrn') json = ((await file.text()).match(/<!-- kerf-params: (.*?) -->/) || [])[1];
+    else if (ext === 'lbrn' || ext === 'lbrn2') {
+      const text = await file.text();
+      json = (text.match(/<!-- kerf-params: (.*?) -->/) || [])[1];
+      // saved again by LightBurn: the comment is gone, the link in the notes is still there
+      const code = json ? null : (text.match(/#p=([\w-]+)/) || [])[1];
+      if (code) json = JSON.stringify(await unpackLink(code));
+    }
     else json = new DOMParser().parseFromString(await file.text(), 'image/svg+xml').getElementById('kerf-params')?.textContent;
     writeParams(JSON.parse(json));
     render();

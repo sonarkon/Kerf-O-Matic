@@ -235,7 +235,7 @@ Choose **LightBurn** in the save menu and open the `.lbrn` file in LightBurn. Th
 - Each lamp part is a group of its own. Without *Arrange on the sheet* the design sits 5 mm from the lower left corner of the bed; with it, the sheet starts at the corner.
 - With a **cut order** chosen, the file turns path planning off so the order stays; with *Laser software*, LightBurn plans the path.
 - Kerf compensation is already in the drawing – leave LightBurn's kerf offset at 0.
-- **Load** reads the parameters from the file as the app saved it; once LightBurn has saved it again they may be gone, so keep the original.
+- **Load** opens the file as a project again. The settings are also in the project notes, as a link, so a file saved again by LightBurn (`.lbrn` or `.lbrn2`) should load too, as long as that link stays in the notes. Changes made in LightBurn itself are not taken over, and designs with an uploaded image have no link.
 - There is no official description of the format, but LightBurn [says](https://forum.lightburnsoftware.com/t/is-lightburn-file-format-lbrn2-documented-or-open-sourced/56221/2) `.lbrn` was made readable so that people can create such files themselves. The export follows files written by LightBurn and the exporter of [msr-boxmaker](https://github.com/Multipad-cyber/msr-boxmaker) (MIT); the letters are the Hershey Simplex font. Licences: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - LightBurn is a trademark of its owner. Kerf-O-Matic is an independent project, not affiliated with or endorsed by LightBurn Software.
 
