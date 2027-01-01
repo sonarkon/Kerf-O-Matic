@@ -670,7 +670,7 @@ const STR = {
     'mt.led': (m, c) => `Use LED bulbs: ${m} softens from about ${c} °C.`,
     'mt.flexWarn': 'The shade is borderline for this diameter – it may crack over time. Cut a test strip first or make the pattern softer in Simple/Creative.',
     'mt.flexBad': 'The shade is bent too far for this diameter and will probably crack. Make the pattern softer in Simple/Creative (longer slots, smaller gaps, thinner material) or choose a larger diameter.',
-    'lbl.top': 'TOP', 'lbl.bottom': 'BOTTOM',
+    'lbl.top': 'TOP', 'lbl.bottom': 'BOTTOM', 'lbl.mid': 'MIDDLE',
     'df.title': 'Diffuser', 'df.on': 'Add diffuser',
     'df.w': 'Groove width (mm)', 'df.gap': 'Distance to the shade (mm)', 'df.overlap': 'Glue overlap (mm)',
     'df.desc': 'A ring groove is engraved into the parts; the rolled-up diffuser (paper, thin plastic) sits in it. The engraving power sets the depth (about a third of the thickness). Parts between others get the groove on both sides.',
@@ -684,14 +684,15 @@ const STR = {
     'layer.back': 'Engrave – back side (flip the parts)', 'layer.shade': 'Shade', 'layer.diff': 'Diffuser (cut separately)',
     'pl.diff': (w, g, sheets) => `Diffuser: groove ${w} mm, ${g} mm from the shade · sheets ${sheets}`,
     'mt.parts': 'Parts', 'mt.addPart': '+ Add part', 'mt.part.n': i => `Part ${i}`,
-    'mt.partsDesc': 'Each part sits at the top or bottom, optionally moved inward by an offset – add more for long lamps. At the end a part is glued in, sits on tabs of the shade, or is pushed onto the open edge slots (edge interlock, needs open edges at least one thickness deep). With an offset it sits inside the tube (no outer rim): glued in, held by tabs through slots in the wall, or with fingers in the pattern slots.',
-    'mt.kind': 'Type', 'mt.side': 'From', 'mt.from.top': 'Top', 'mt.from.bottom': 'Bottom', 'mt.offset': 'Offset (mm)',
+    'mt.partsDesc': 'Each part sits at the top or bottom, optionally moved inward by an offset, or in the middle – add more for long lamps. At the end a part is glued in, sits on tabs of the shade, or is pushed onto the open edge slots (edge interlock, needs open edges at least one thickness deep). With an offset it sits inside the tube (no outer rim): glued in, held by tabs through slots in the wall, or with fingers in the pattern slots.',
+    'mt.kind': 'Type', 'mt.side': 'From', 'mt.from.top': 'Top', 'mt.from.bottom': 'Bottom', 'mt.from.mid': 'Middle', 'mt.offset': 'Offset (mm)',
     'mt.pfix': 'Attachment', 'mt.pf.glue': 'Glued in', 'mt.pf.through': 'Tabs through the wall', 'mt.pf.fingers': 'Fingers in the pattern slots', 'mt.pf.tabs': 'Tabs & slots', 'mt.pf.edge': 'Edge interlock',
     'mt.marks': 'Engrave part positions on the shade',
     'mt.partMarks': 'Engrave part names and seam tick',
     'mt.partOut': n => `Part ${n} does not fit into the height of the shade.`,
     'mt.partClash': (a, b) => `Parts ${a} and ${b} overlap.`,
     'mt.fingersGlue': (n, k, w) => `Part ${n}: ${k} fingers (${w} mm wide) sit in the pattern slots – they keep the part centred, but the slots are longer than the part is thick, so it can slide up and down. Glue it in as well.`,
+    'mt.snap': 'Rest on a bridge', 'mt.fingersRest': (n, k, w, m, off, from, mv) => `Part ${n}: ${k} fingers (${w} mm wide) sit in the pattern slots, ${m} of them just above a bridge that carries the part, so it cannot slide down. Position: ${from} +${off} mm (moved by ${mv} mm).`, 'mt.restNone': n => `Part ${n}: no height with enough bridges under the fingers – it stays where you put it.`,
     'mt.fingersNone': n => `Part ${n}: no pattern slot runs straight through its height – move it or use another attachment.`,
     'mt.fingersThin': n => `Part ${n}: the fingers are narrower than 1.5 mm and break easily – wider slots help.`,
     'pl.mountCyl': (i, th, m) => `Cylinder: inner Ø ${i} mm, ${th} mm ${m}`,
@@ -925,7 +926,7 @@ const STR = {
     'mt.led': (m, c) => `LED-Leuchtmittel verwenden: ${m} wird ab etwa ${c} °C weich.`,
     'mt.flexWarn': 'Der Schirm ist bei diesem Durchmesser grenzwertig und kann mit der Zeit reißen. Vorher einen Teststreifen schneiden oder das Muster in Simple/Creative weicher machen.',
     'mt.flexBad': 'Der Schirm wird für diesen Durchmesser zu stark gebogen und reißt wahrscheinlich. Muster in Simple/Creative weicher machen (längere Schlitze, kleinere Stege, dünneres Material) oder einen größeren Durchmesser wählen.',
-    'lbl.top': 'OBEN', 'lbl.bottom': 'UNTEN',
+    'lbl.top': 'OBEN', 'lbl.bottom': 'UNTEN', 'lbl.mid': 'MITTE',
     'df.title': 'Diffusor', 'df.on': 'Diffusor hinzufügen',
     'df.w': 'Nutbreite (mm)', 'df.gap': 'Abstand zum Schirm (mm)', 'df.overlap': 'Klebe-Überlappung (mm)',
     'df.desc': 'In die Teile wird eine Ringnut graviert, in der der eingerollte Diffusor (Papier, dünne Folie) sitzt. Die Gravurleistung bestimmt die Tiefe (etwa ein Drittel der Dicke). Teile zwischen anderen bekommen die Nut auf beiden Seiten.',
@@ -939,14 +940,15 @@ const STR = {
     'layer.back': 'Gravur – Rückseite (Teile umdrehen)', 'layer.shade': 'Schirm', 'layer.diff': 'Diffusor (separat schneiden)',
     'pl.diff': (w, g, sheets) => `Diffusor: Nut ${w} mm, ${g} mm vom Schirm · Zuschnitte ${sheets}`,
     'mt.parts': 'Teile', 'mt.addPart': '+ Teil hinzufügen', 'mt.part.n': i => `Teil ${i}`,
-    'mt.partsDesc': 'Jedes Teil sitzt oben oder unten, auf Wunsch um einen Abstand nach innen versetzt – für lange Lampen weitere hinzufügen. Am Ende wird ein Teil eingeklebt, sitzt auf Zapfen des Schirms oder wird auf die offenen Randschlitze gesteckt (Randverzahnung, braucht offene Ränder mindestens materialstark tief). Mit Abstand sitzt es innen in der Röhre (ohne Außenrand): eingeklebt, mit Zapfen durch Schlitze in der Wand oder mit Fingern in den Musterschlitzen.',
-    'mt.kind': 'Typ', 'mt.side': 'Von', 'mt.from.top': 'Oben', 'mt.from.bottom': 'Unten', 'mt.offset': 'Abstand (mm)',
+    'mt.partsDesc': 'Jedes Teil sitzt oben oder unten, auf Wunsch um einen Abstand nach innen versetzt, oder in der Mitte – für lange Lampen weitere hinzufügen. Am Ende wird ein Teil eingeklebt, sitzt auf Zapfen des Schirms oder wird auf die offenen Randschlitze gesteckt (Randverzahnung, braucht offene Ränder mindestens materialstark tief). Mit Abstand sitzt es innen in der Röhre (ohne Außenrand): eingeklebt, mit Zapfen durch Schlitze in der Wand oder mit Fingern in den Musterschlitzen.',
+    'mt.kind': 'Typ', 'mt.side': 'Von', 'mt.from.top': 'Oben', 'mt.from.bottom': 'Unten', 'mt.from.mid': 'Mitte', 'mt.offset': 'Abstand (mm)',
     'mt.pfix': 'Befestigung', 'mt.pf.glue': 'Eingeklebt', 'mt.pf.through': 'Zapfen durch die Wand', 'mt.pf.fingers': 'Finger in die Musterschlitze', 'mt.pf.tabs': 'Zapfen & Schlitze', 'mt.pf.edge': 'Randverzahnung',
     'mt.marks': 'Teilepositionen auf den Schirm gravieren',
     'mt.partMarks': 'Teilenamen und Naht-Strich gravieren',
     'mt.partOut': n => `Teil ${n} passt nicht in die Höhe des Schirms.`,
     'mt.partClash': (a, b) => `Teile ${a} und ${b} überschneiden sich.`,
     'mt.fingersGlue': (n, k, w) => `Teil ${n}: ${k} Finger (${w} mm breit) sitzen in den Musterschlitzen – sie zentrieren das Teil, aber die Schlitze sind länger als das Teil dick ist, es kann darin auf und ab rutschen. Zusätzlich einkleben.`,
+    'mt.snap': 'Auf einem Steg aufsitzen', 'mt.fingersRest': (n, k, w, m, off, from, mv) => `Teil ${n}: ${k} Finger (${w} mm breit) sitzen in den Musterschlitzen, ${m} davon knapp über einem Steg, der das Teil trägt. So kann es nicht nach unten rutschen. Position: ${from} +${off} mm (um ${mv} mm verschoben).`, 'mt.restNone': n => `Teil ${n}: keine Höhe mit genug Stegen unter den Fingern – es bleibt, wo du es gesetzt hast.`,
     'mt.fingersNone': n => `Teil ${n}: Auf seiner Höhe läuft kein Musterschlitz gerade durch – verschieben oder andere Befestigung wählen.`,
     'mt.fingersThin': n => `Teil ${n}: Die Finger sind schmaler als 1,5 mm und brechen leicht – breitere Schlitze helfen.`,
     'pl.mountCyl': (i, th, m) => `Zylinder: innen Ø ${i} mm, ${th} mm ${m}`,
@@ -1292,7 +1294,7 @@ fillMaterials();
 let creative = { bands: [], mods: [] };
 // Lamp parts: at the top or bottom of the shade, optionally moved inward by an offset
 const PART_KINDS = ['spider', 'disc', 'closed', 'ring'];
-const newPart = (from = 'top') => ({ kind: from === 'top' ? 'spider' : 'ring', from, offset: 0, fix: 'glue' });
+const newPart = (from = 'top') => ({ kind: from === 'top' ? 'spider' : 'ring', from, offset: 0, fix: 'glue', mid: false, snap: false });
 const defaultParts = () => [newPart('top'), newPart('bottom')];
 let lampParts = defaultParts();
 // the card lists: bands and modulators of the Creative design, parts of the lamp
@@ -2374,6 +2376,8 @@ function firstBridgeDepth(shell, pos, th) {
   }
   return isFinite(d) ? d : 0;
 }
+// where a part sits, in words
+const partPlace = (pos, offset, mid) => mid ? t('mt.from.mid') : t('mt.from.' + pos) + (offset > 0 ? ` +${fmt(offset)} mm` : '');
 function mountGeometry(p, fix = 'glue') {
   const di = midDiameter(p) - p.thick, rm = midDiameter(p) / 2, tabs = fix === 'tabs', edge = fix === 'edge';
   // glued: inside the cylinder; tabs / edge interlock: reaching past the wall by the rim
@@ -2386,7 +2390,7 @@ function mountGeometry(p, fix = 'glue') {
 // Cap length: Astera's STEP model of the Titan; for the Helios measured in the data sheet's
 // drawing. The STEP model has Ø 42.4 for the Titan's caps, the newer data sheet 43.4.
 const TUBES = { titan: { L: 1035, D: 43.4, cap: 14 }, helios: { L: 550, D: 43, cap: 14 } }, TUBE_BODY = 40;
-const holdsTube = q => q.kind === 'spider' || q.kind === 'disc';
+const holdsTube = q => !q.mid && (q.kind === 'spider' || q.kind === 'disc');
 // The tube holds both parts at a fixed distance, but a plastic shade grows and shrinks more with
 // the temperature than the tube: room above and below the tabs of the lower part (1.5 mm per metre).
 const tubePlay = (p, part) => part?.auto && part.from === 'bottom' && part.fix === 'through' && p.tubeHold !== 'sleeve' && matOf(p).plastic ? Math.round(p.tubeL * 0.015) / 10 : 0;
@@ -2406,6 +2410,8 @@ function tubeGeo(p) {
 // The offsets of those two parts follow from the tube; the cards show them
 function placeTube(p) {
   for (const q of lampParts) { delete q.auto; if (TUBES[p.lampType] && holdsTube(q) && q.fix === 'edge') q.fix = 'glue'; }
+  // in the middle of the shade: measured from the top, and kept there when the height changes
+  for (const q of lampParts) if (q.mid) { q.from = 'top'; q.offset = Math.max(0, +((p.boardH - p.thick) / 2).toFixed(2)); }
   p.mountParts = JSON.parse(JSON.stringify(lampParts));
   const g = tubeGeo(p);
   if (g) [g.a, g.b].forEach((i, k) => { if (i >= 0) for (const q of [lampParts[i], p.mountParts[i]]) { q.offset = g.off[k]; q.auto = true; } });
@@ -2477,6 +2483,27 @@ function slotFingers(p, part, shell) {
   }
   return out;
 }
+// Height at which a part with fingers rests: nearest to where it was put, with at least three
+// fingers, spread around the shade, just above the lower end of their slots. The bridge there
+// carries the part, so it cannot slide down. Returns null if the pattern has no such height.
+function fingerRest(p, part, shell) {
+  const H = shell.h, W = shell.bw ?? shell.w, c = p.mountClear, th = p.thick, ends = [];
+  const want = part.from === 'bottom' ? H - part.offset : part.offset + th;   // its lower face
+  for (const r of shell.recs) {
+    if (r.wall || r.status !== 'cut' || !r.els || !r.els.length || r.y + r.hh > H - 0.5) continue;   // open at the edge: nothing to rest on
+    const st = slotStraight(r);
+    if (st && st.hw - c / 2 > 0.1 && st.y1 - st.y0 >= th + c) ends.push({ y: st.y1 - c / 2, x: (r.x % W + W) % W });
+  }
+  let best = null;
+  for (const y of new Set(ends.map(e => Math.floor(e.y * 100 - 0.5) / 100))) {
+    if (y - th <= 0 || (best && Math.abs(y - want) >= Math.abs(best.y - want))) continue;
+    const xs = ends.filter(e => e.y > y - 0.006 && e.y < y + 0.4).map(e => e.x).sort((a, b) => a - b);
+    if (xs.length < 3 || Math.max(...xs.map((x, i) => (i ? x - xs[i - 1] : x + W - xs[xs.length - 1]))) > W * 0.45) continue;
+    best = { y, n: xs.length };
+  }
+  return best && { n: best.n, moved: +(best.y - want).toFixed(2), offset: +(part.from === 'bottom' ? H - best.y : best.y - th).toFixed(4) };
+}
+const restsOnBridge = q => q.snap && !q.auto && q.fix === 'fingers' && q.offset > 0;
 // Open edge slots of the cylinder at its top or bottom edge, as x ranges of
 // their opening (nominal, after the kerf). Only slots at least one material
 // thickness deep count: the part has to pass through them.
@@ -2639,6 +2666,7 @@ function buildMountDoc(p) {
     part.stopDepth = firstBridgeDepth(doc.shell, part.from, p.thick);
     part.offset = Math.max(0, +(part.stopDepth - p.thick).toFixed(2));
   }
+  for (const part of parts) if (restsOnBridge(part)) { part.rest = fingerRest(p, part, doc.shell) || { n: 0 }; if (part.rest.n) part.offset = part.rest.offset; }
   for (const pos of ['top', 'bottom']) if (parts.some(q => q.fix === 'edge' && q.from === pos)) doc.mount.notches[pos] = edgeNotches(p, doc.shell, pos);
   // the complete cut set: the flat shade on top (its outline is always cut here) …
   const sh = doc.shell, pad = sh.padY || 0, move = `translate(0,${f(pad)})`;
@@ -2665,11 +2693,11 @@ function buildMountDoc(p) {
     doc.borders.push(...els.outer);
     doc.boards.push({ path: els.outer[0] });   // the real outline, so tabs and fingers show
     // engraved name along a free ring of material, plus a short tick where the shade's seam goes
-    const label = `${part.i + 1} ${t('lbl.' + part.from)}${part.offset > 0 ? ' ' + fmt(part.offset) : ''}`;
+    const label = `${part.i + 1} ${part.mid ? t('lbl.mid') : t('lbl.' + part.from) + (part.offset > 0 ? ' ' + fmt(part.offset) : '')}`;
     const marks = p.partMarks === false ? null : partMarks(p, part.fix, kind, gp, cx, cy, label);
     if (marks) doc.labels.push(...marks);
     else doc.notes.push(`<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="central" font-size="3">${esc(label)}</text>`);   // no room: information only
-    doc.mount.parts.push({ pos: part.from, offset: part.offset || 0, fix: part.fix, n: part.i + 1, kind, cx, cy, ro: gp.ro, rx, els, fingers, stopDepth: part.stopDepth, engrave: marks ? [...marks] : [], note: marks ? null : doc.notes[doc.notes.length - 1] });
+    doc.mount.parts.push({ pos: part.from, offset: part.offset || 0, fix: part.fix, n: part.i + 1, kind, cx, cy, mid: !!part.mid, rest: part.rest, ro: gp.ro, rx, els, fingers, stopDepth: part.stopDepth, engrave: marks ? [...marks] : [], note: marks ? null : doc.notes[doc.notes.length - 1] });
     x += 2 * rx + gap; rowH = Math.max(rowH, 2 * rx); wMax = Math.max(wMax, x - gap);
   }
   // diffuser: ring groove on the faces towards a diffuser section, and the sheets to cut
@@ -2792,7 +2820,7 @@ function buildDoc(p) {
   // engraved lines where glued-in parts with an offset sit (their outer face), for the lamp's cut set
   if (p.mountMarks && (p.inLamp || p.mode === 'mount')) for (const part of p.mountParts || []) {
     if (!(part.offset > 0) || part.fix === 'through' || part.offset >= h) continue;
-    const y = part.from === 'bottom' ? h - part.offset : part.offset;
+    const off = (restsOnBridge(part) && fingerRest(p, part, { ...doc, h, w }))?.offset || part.offset, y = part.from === 'bottom' ? h - off : off;
     // only on the material: leave out every slot at this height (plus 0.3 mm), so the laser never engraves into a slot
     const gaps = doc.recs.filter(r => r.els && r.els.length && Math.abs(r.y - y) < (r.hh || 0)).map(r => [r.x - r.hw - 0.3, r.x + r.hw + 0.3]).sort((u, v) => u[0] - v[0]);
     let x0 = 0, d = '';
@@ -2843,7 +2871,7 @@ function paramLines(p, doc, bendPct = view3d.bend) {
     if (p.project) L.push(t('pl.project', p.project));
     L.push(t('pl.mode', t('mode.mount')));
     L.push(t('pl.mountCyl', fmt(+g.di.toFixed(2)), fmt(p.thick), matOf(p).name));
-    for (const prt of doc.mount.parts) L.push(t('pl.mountPart', `${prt.n} ${t('mt.from.' + prt.pos)}${prt.offset ? ` +${fmt(prt.offset)} mm` : ''}`,
+    for (const prt of doc.mount.parts) L.push(t('pl.mountPart', `${prt.n} ${partPlace(prt.pos, prt.offset, prt.mid)}`,
       `${t('mt.' + prt.kind)} (${t('mt.pf.' + prt.fix)})`, fmt(+(2 * prt.ro).toFixed(2))));
     const tg = tubeGeo(p);
     if (tg) L.push(t('pl.tube', t('lt.' + p.lampType), fmt(p.tubeL), fmt(p.tubeD), t('lt.' + p.tubeHold), fmt(+tg.dist.toFixed(2))));
@@ -3063,7 +3091,7 @@ function nestPieces(p, doc) {
     ...doc.mount.parts.map((q, i) => ({ x: q.cx - q.rx, y: q.cy - q.rx, w: 2 * q.rx, h: 2 * q.rx, id: `part-${q.n}`, label: partLabel(q), cuts: q.els.holes, outer: q.els.outer,
       engrave: q.engrave, board: drawn(doc.boards[i + 1]), note: q.note, back: q.back ? doc.mount.diffuser : null, q }))];
 }
-const partLabel = q => `${t('mt.part.n', q.n)} · ${t('mt.from.' + q.pos)}${q.offset ? ` +${fmt(q.offset)} mm` : ''} · ${t('mt.' + q.kind)}`;
+const partLabel = q => `${t('mt.part.n', q.n)} · ${partPlace(q.pos, q.offset, q.mid)} · ${t('mt.' + q.kind)}`;
 // how many sets fit on one sheet (up to 200)
 function sheetMax(pieces, area) {
   const one = pieces.reduce((s, q) => s + q.w * q.h, 0);
@@ -3311,14 +3339,15 @@ let partsSig = '';
 function renderPartsUI() {
   const kinds = cur => PART_KINDS.map(k => opt(k, t('mt.' + k), cur)).join('');
   $('partList').innerHTML = lampParts.map((q, i, all) => {
-    const title = `${t('mt.part.n', i + 1)} · ${t('mt.from.' + q.from)}${q.offset > 0 ? ` +${fmt(q.offset)} mm` : ''} · ${t('mt.' + q.kind)}`;
+    const title = `${t('mt.part.n', i + 1)} · ${partPlace(q.from, q.offset, q.mid)} · ${t('mt.' + q.kind)}`;
     const head = cardHead('parts', i, all.length, title, q);
     if (q.collapsed) return `<div class="card collapsed">${head}</div>`;
     return `<div class="card">${head}<div class="grid2">` +
       `<label>${esc(t('mt.kind'))}<select data-list="parts" data-i="${i}" data-k="kind">${kinds(q.kind)}</select></label>` +
-      `<label>${esc(t('mt.side'))}<select data-list="parts" data-i="${i}" data-k="from">${opt('top', t('mt.from.top'), q.from)}${opt('bottom', t('mt.from.bottom'), q.from)}</select></label>` +
-      numField('parts', i, 'offset', t('mt.offset'), q.offset, `min="0" step="1"${q.auto ? ' disabled' : ''}`) +
+      `<label>${esc(t('mt.side'))}<select data-list="parts" data-i="${i}" data-k="from">${opt('top', t('mt.from.top'), q.mid ? 'mid' : q.from)}${opt('mid', t('mt.from.mid'), q.mid ? 'mid' : q.from)}${opt('bottom', t('mt.from.bottom'), q.mid ? 'mid' : q.from)}</select></label>` +
+      numField('parts', i, 'offset', t('mt.offset'), q.offset, `min="0" step="1"${q.auto || q.mid ? ' disabled' : ''}`) +
       `<label>${esc(t('mt.pfix'))}<select data-list="parts" data-i="${i}" data-k="fix">${fixOptions(q)}</select></label>` +
+      (!q.auto && q.offset > 0 && q.fix === 'fingers' ? `<label class="check span2"><input type="checkbox" data-list="parts" data-i="${i}" data-k="snap"${q.snap ? ' checked' : ''}> <span>${esc(t('mt.snap'))}</span></label>` : '') +
       `</div></div>`;
   }).join('');
 }
@@ -3510,13 +3539,19 @@ function creativeInput(e) {
   // keep the image preview and levels in step
   if (list === 'mods' && item.source === 'image') drawImageWidgets(el.closest('.card'), item);
   // the attachment of a part only applies with an offset
-  if (list === 'parts' && k === 'offset') {
+  if (list === 'parts' && k === 'from') {
+    item.mid = el.value === 'mid';
+    if (item.mid) { item.from = 'top'; item.offset = readParams().boardH / 2; }   // placeTube sets the exact value
+  }
+  if (list === 'parts' && (k === 'offset' || k === 'from')) {
     // the choice of attachments depends on the offset: remember the choice for each side of it
     const inner = item.offset > 0, was = inner ? 'endFix' : 'innerFix', now = inner ? 'innerFix' : 'endFix';
     if (!(inner ? INNER_FIX : END_FIX).includes(item.fix)) { item[was] = item.fix; item.fix = item[now] || 'glue'; }
     const sel = el.closest('.card')?.querySelector('[data-k="fix"]');
     if (sel) sel.innerHTML = fixOptions(item);
   }
+  if (list === 'parts' && k === 'fix' && item.fix === 'fingers') item.snap = true;
+  if (list === 'parts' && (k === 'from' || k === 'kind' || k === 'fix')) { render(); renderPartsUI(); return; }   // other fields: offset locked, bridge option for fingers
   if (el.type === 'range') renderSoon(); else render();
 }
 // sliders fire continuously: render at most once per frame
@@ -3637,8 +3672,8 @@ function render() {
   $('holeL').textContent = t(tube ? 'lt.hole.' + tube : 'mt.hole');
   $('mountDesc').textContent = t(tube ? 'lt.desc.' + tube : 'mt.desc');
   // the cards follow when the tube moves its parts
-  const sig = JSON.stringify(lampParts.map(q => [q.auto, q.auto && q.offset, q.kind, q.from]));
-  if (sig !== partsSig) { partsSig = sig; if (!$('partList').contains(document.activeElement) || lampParts.some(q => q.auto)) renderPartsUI(); }
+  const sig = JSON.stringify(lampParts.map(q => [q.auto, (q.auto || q.mid) && q.offset, q.kind, q.from, q.mid]));
+  if (sig !== partsSig) { partsSig = sig; if (!$('partList').contains(document.activeElement) || lampParts.some(q => q.auto || q.mid)) renderPartsUI(); }
   $('jointDesc').textContent = p.joint === 'none' ? '' : p.joint === 'pattern' && !p.seamless ? t('joint.pattern.off')
     : t('joint.' + p.joint + '.d') + (p.border ? '' : t('joint.border'));
   $('testTo').disabled = p.testCount === 1;
@@ -4357,7 +4392,7 @@ function drawingSvg(p, doc, url) {
   out.push(`<text x="${tb.x + 16}" y="${py}" font-size="12.5" font-weight="700">${esc(t('dr.parts'))}:</text>`);
   // up to four parts (the rest as a count: the bend values and the QR code need the room)
   const shownParts = parts.length > 4 ? 3 : parts.length, partLines = parts.length > 4 ? 4 : parts.length;
-  parts.slice(0, shownParts).forEach((q, i) => out.push(`<text x="${tb.x + 24}" y="${py + 19 + i * 18}" font-size="11.5">${esc(`${q.n} ${t('mt.from.' + q.pos)}${q.offset ? ' +' + num(q.offset) : ''} · ${t('mt.' + q.kind)} · ${t('mt.pf.' + q.fix)}`)}</text>`));
+  parts.slice(0, shownParts).forEach((q, i) => out.push(`<text x="${tb.x + 24}" y="${py + 19 + i * 18}" font-size="11.5">${esc(`${q.n} ${q.mid ? t('mt.from.mid') : t('mt.from.' + q.pos) + (q.offset ? ' +' + num(q.offset) : '')} · ${t('mt.' + q.kind)} · ${t('mt.pf.' + q.fix)}`)}</text>`));
   if (parts.length > 4) out.push(`<text x="${tb.x + 24}" y="${py + 19 + 3 * 18}" font-size="11.5">${esc(t('dr.more', parts.length - 3))}</text>`);
   // bend: the shade closed (bend 100 %), as in the side panel
   const fs = flexSummary(p, sd, 100);
@@ -4561,7 +4596,7 @@ function laserEstimate(p, design) {
   const { v, n, sug } = laserSetting(p);
   return { v, n, sug, len: doc.laserLen, travel: doc.laserTravel, sec: doc.strips ? doc.strips.reduce((a, q) => a + n * (doc.laserLen - 2 * (doc.w + doc.h)) / doc.strips.length / q.set.v, n * (doc.laserHop + 2 * (doc.w + doc.h) / Math.min(...doc.strips.map(q => q.v)))) : n * (doc.laserLen / v + doc.laserHop) };
 }
-const timeText = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
+const timeText = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3570 ? `${Math.round(s / 60)} min` : `${Math.floor(Math.round(s / 60) / 60)} h ${Math.round(s / 60) % 60} min`;
 function updateLaser() {
   if (!last) return;
   const { p, doc } = last, own = laser.own[laserKey(p)] || {}, sug = laserSuggest(p), a = document.activeElement;
@@ -5238,7 +5273,8 @@ function renderInfo(p, doc) {
     for (const q of doc.mount.parts) if (q.fix === 'fingers') {
       if (!q.fingers.length) { html += `<p class="bad">${esc(t('mt.fingersNone', q.n))}</p>`; continue; }
       const w = Math.min(...q.fingers.map(fg => 2 * fg.L));
-      html += `<p class="warn">${esc(t('mt.fingersGlue', q.n, q.fingers.length, fmt(+w.toFixed(1))))}</p>`;
+      if (q.rest?.n) html += `<p>${esc(t('mt.fingersRest', q.n, q.fingers.length, fmt(+w.toFixed(1)), q.rest.n, fmt(+q.offset.toFixed(1)), t('mt.from.' + q.pos), fmt(Math.abs(q.rest.moved))))}</p>`;
+      else html += (q.rest ? `<p class="warn">${esc(t('mt.restNone', q.n))}</p>` : '') + `<p class="warn">${esc(t('mt.fingersGlue', q.n, q.fingers.length, fmt(+w.toFixed(1))))}</p>`;
       if (w < 1.5) html += `<p class="warn">${esc(t('mt.fingersThin', q.n))}</p>`;
     }
     // the shade is always a closed cylinder here: rate it at Bend 100 %
