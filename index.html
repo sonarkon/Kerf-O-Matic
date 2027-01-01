@@ -434,7 +434,7 @@
       </select></label>
       <label data-tube><span data-i18n="lt.L"></span><input type="number" id="tubeL" value="1035" min="100" step="0.1"></label>
       <label data-tube><span data-i18n="lt.D"></span><input type="number" id="tubeD" value="43.4" min="10" step="0.1"></label>
-      <label data-tube><span data-i18n="lt.cap"></span><input type="number" id="tubeCap" value="13.1" min="1" step="0.1"></label>
+      <label data-tube><span data-i18n="lt.cap"></span><input type="number" id="tubeCap" value="14" min="1" step="0.1"></label>
       <label><span data-i18n="mt.hole" id="holeL"></span><input type="number" id="socketHole" value="40" min="5" step="0.5"></label>
       <label><span data-i18n="mt.ringW"></span><input type="number" id="ringW" value="8" min="2" step="0.5"></label>
       <label><span data-i18n="mt.spokes"></span><input type="number" id="spokes" value="3" min="2" max="8" step="1"></label>
@@ -641,13 +641,13 @@ const STR = {
     'lt.L': 'Tube length (mm)', 'lt.D': 'End cap Ø (mm)', 'lt.cap': 'End cap length (mm)', 'lt.hole.screw': 'Screw hole Ø (mm)', 'lt.hole.sleeve': 'Hole for the cap Ø (mm)',
     'lt.desc.screw': 'The top and bottom spider or disc sit on the outside of the end caps, each held by an M5 screw in the thread in the middle of the cap. The app sets their offset, so their inner faces are exactly one tube length apart.',
     'lt.desc.sleeve': 'The end caps sit in the holes of the top and bottom spider or disc. The app sets their offset, so each part grips the middle of its cap. The holes only centre the tube: it can slide out, so secure it.',
-    'lt.src': 'Length and Ø come from Astera’s data sheets, the cap length is measured in their drawing. Measure your own tube before cutting.',
+    'lt.src': 'Length and Ø come from Astera’s data sheets, the cap length from their CAD model (Helios: measured in the drawing). Astera’s own figures for the Titan’s cap Ø differ (42.4 and 43.4 mm): measure your tube before cutting.',
     'lt.dist.screw': d => `<b>Between the parts (inner faces)</b> ${d} mm – the tube length`, 'lt.dist.sleeve': (d, c) => `<b>Between the parts (centre to centre)</b> ${d} mm – the middle of both caps, ${c} mm long`,
     'lt.short': (h, n) => `The tube does not fit: the shade is ${h} mm high, it needs ${n} mm.`, 'lt.exact': (h, n) => `With tabs at both ends the height of the shade sets the distance: it is ${h} mm and has to be ${n} mm.`, 'lt.setH': n => `Set the height to ${n} mm`,
     'lt.missing': 'The tube needs a spider or disc with a hole at the top and one at the bottom.', 'lt.blocks': n => `Part ${n} is in the way of the tube: use a ring there.`, 'lt.narrow': n => `The shade or part ${n} is too narrow for the tube.`,
     'lt.heat': (m, c) => `The tube gets up to 70 °C hot outside. Astera says: do not cover the light and use it only where it is ventilated. Use spiders instead of discs, leave plenty of room around the tube, run it dimmed and check the temperature – ${m} softens from about ${c} °C.`,
     'lt.heatWood': 'The tube gets up to 70 °C hot outside. Astera says: do not cover the light and use it only where it is ventilated. Use spiders instead of discs, leave plenty of room around the tube, run it dimmed and check the temperature.',
-    'lt.bolt': th => `M5 screw: ${th} mm material plus washer plus thread in the cap. Astera does not state the depth of the thread – measure it, the screw must not hit the bottom. For hanging, Astera asks for a second, independent safety attachment.`,
+    'lt.bolt': th => `M5 screw: length = ${th} mm material + washer + 4 to 8 mm in the cap. Astera’s own eyebolt reaches in 4 mm; the depth of the thread is not stated, so check that a longer screw does not hit the bottom. Keep the small hole next to the thread free (probably for pressure equalisation). For hanging, Astera asks for a second, independent safety attachment.`,
     'pl.tube': (n, l, d, h, x) => `Light: ${n}, ${l} mm, cap Ø ${d} mm · ${h} · parts ${x} mm apart`,
     'lt.info': (di, d, hole) => `<b>Cylinder</b> inner Ø ${di} mm<br><b>Parts</b> Ø ${d} mm · hole Ø ${hole} mm`,
     'sec.mount': 'Lamp parts', 'sec.mountInfo': 'Lamp',
@@ -894,13 +894,13 @@ const STR = {
     'lt.L': 'Röhrenlänge (mm)', 'lt.D': 'Endkappe Ø (mm)', 'lt.cap': 'Länge Endkappe (mm)', 'lt.hole.screw': 'Schraubenloch Ø (mm)', 'lt.hole.sleeve': 'Loch für die Kappe Ø (mm)',
     'lt.desc.screw': 'Spinne oder Scheibe oben und unten sitzen außen auf den Endkappen, jeweils mit einer M5-Schraube im Gewinde in der Mitte der Kappe. Die App setzt ihren Abstand zum Rand so, dass die Innenflächen genau eine Röhrenlänge auseinanderliegen.',
     'lt.desc.sleeve': 'Die Endkappen sitzen in den Löchern von Spinne oder Scheibe oben und unten. Die App setzt ihren Abstand zum Rand so, dass jedes Teil die Mitte seiner Kappe fasst. Die Löcher zentrieren die Röhre nur: Sie kann herausrutschen, also sichern.',
-    'lt.src': 'Länge und Ø stammen aus den Datenblättern von Astera, die Kappenlänge ist aus der Zeichnung abgemessen. Vor dem Schneiden an der eigenen Röhre nachmessen.',
+    'lt.src': 'Länge und Ø stammen aus den Datenblättern von Astera, die Kappenlänge aus dem CAD-Modell (Helios: aus der Zeichnung abgemessen). Zum Kappen-Ø der Titan macht Astera zwei Angaben (42,4 und 43,4 mm): vor dem Schneiden an der eigenen Röhre nachmessen.',
     'lt.dist.screw': d => `<b>Zwischen den Teilen (Innenflächen)</b> ${d} mm – die Röhrenlänge`, 'lt.dist.sleeve': (d, c) => `<b>Zwischen den Teilen (Mitte zu Mitte)</b> ${d} mm – die Mitte beider Kappen, je ${c} mm lang`,
     'lt.short': (h, n) => `Die Röhre passt nicht: Der Schirm ist ${h} mm hoch, nötig sind ${n} mm.`, 'lt.exact': (h, n) => `Mit Zapfen an beiden Enden bestimmt die Höhe des Schirms den Abstand: Sie ist ${h} mm und muss ${n} mm sein.`, 'lt.setH': n => `Höhe auf ${n} mm setzen`,
     'lt.missing': 'Die Röhre braucht oben und unten je eine Spinne oder eine Scheibe mit Loch.', 'lt.blocks': n => `Teil ${n} ist der Röhre im Weg: dort einen Ring verwenden.`, 'lt.narrow': n => `Der Schirm oder Teil ${n} ist zu eng für die Röhre.`,
     'lt.heat': (m, c) => `Die Röhre wird außen bis zu 70 °C heiß. Astera schreibt: Leuchte nicht abdecken, nur an belüfteten Orten verwenden. Spinnen statt Scheiben nehmen, viel Platz um die Röhre lassen, gedimmt betreiben und die Temperatur prüfen – ${m} wird ab etwa ${c} °C weich.`,
     'lt.heatWood': 'Die Röhre wird außen bis zu 70 °C heiß. Astera schreibt: Leuchte nicht abdecken, nur an belüfteten Orten verwenden. Spinnen statt Scheiben nehmen, viel Platz um die Röhre lassen, gedimmt betreiben und die Temperatur prüfen.',
-    'lt.bolt': th => `M5-Schraube: ${th} mm Material plus Unterlegscheibe plus Gewinde in der Kappe. Die Gewindetiefe gibt Astera nicht an – nachmessen, die Schraube darf nicht aufsitzen. Zum Aufhängen verlangt Astera eine zweite, unabhängige Sicherung.`,
+    'lt.bolt': th => `M5-Schraube: Länge = ${th} mm Material + Unterlegscheibe + 4 bis 8 mm in der Kappe. Asteras eigene Ösenschraube ragt 4 mm hinein; die Gewindetiefe ist nicht angegeben, also prüfen, dass eine längere Schraube nicht aufsitzt. Das kleine Loch neben dem Gewinde frei lassen (vermutlich Druckausgleich). Zum Aufhängen verlangt Astera eine zweite, unabhängige Sicherung.`,
     'pl.tube': (n, l, d, h, x) => `Licht: ${n}, ${l} mm, Kappe Ø ${d} mm · ${h} · Teile ${x} mm auseinander`,
     'lt.info': (di, d, hole) => `<b>Zylinder</b> innen Ø ${di} mm<br><b>Teile</b> Ø ${d} mm · Loch Ø ${hole} mm`,
     'sec.mount': 'Leuchtenteile', 'sec.mountInfo': 'Leuchte',
@@ -2377,9 +2377,10 @@ function mountGeometry(p, fix = 'glue') {
   return { di, rm, ro, rh, ri, rhub, tabs, edge, fix, ok: ro > 0 && rh > 0.5 && ri > rhub + 1 && p.spokeW / 2 < rhub };
 }
 // Astera tubes: length over all, Ø and length of the metal end caps (the body is Ø 40), and
-// an M5 thread in the middle of each cap. Length and Ø: data sheets FP1 V3 / FP2 V3; the
-// cap length is not dimensioned there, it was measured in the drawing.
-const TUBES = { titan: { L: 1035, D: 43.4, cap: 13.1 }, helios: { L: 550, D: 43, cap: 14 } }, TUBE_BODY = 40;
+// an M5 thread in the middle of each cap. Length and Ø: data sheets FP1 V3 / FP2 V3.
+// Cap length: Astera's STEP model of the Titan; for the Helios measured in the data sheet's
+// drawing. The STEP model has Ø 42.4 for the Titan's caps, the newer data sheet 43.4.
+const TUBES = { titan: { L: 1035, D: 43.4, cap: 14 }, helios: { L: 550, D: 43, cap: 14 } }, TUBE_BODY = 40;
 const holdsTube = q => q.kind === 'spider' || q.kind === 'disc';
 // Where the tube and the two parts holding it go. Screwed on: the inner faces of the parts
 // touch the outer faces of the caps, one tube length apart. Pushed through: each part sits at the
