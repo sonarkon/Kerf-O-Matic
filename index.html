@@ -650,7 +650,7 @@ const STR = {
     'lt.pushNote': 'The lower screw carries only the shade, never the lamp: hang the tube by its hook. Hold the shade while undoing the screw. Secure the upper part against lifting off, with a few dots of glue or a cable tie.',
     'lt.desc.rest': 'The tube hangs on its own hook, screwed straight into the upper end cap. The upper spider or disc lies on that cap – the hook fits through its hole, the cap does not – and carries the shade. A ring at the bottom guides the lower cap. To charge the tube, pull it out downwards: no screw to undo.',
     'lt.oneRest': () => 'The shade rests on the upper end cap; the other parts guide the tube.', 'lt.missingRest': 'Nothing holds the shade: the cap slips through a ring, and a part pushed onto the top edge slides off upwards. The shade needs a spider or disc at the top, with tabs through the wall.',
-    'lt.realL': (a, b) => `Astera gives a length of ${a} mm, end caps included; ${b} mm is entered. All distances follow from it.`, 'lt.setL': v => `Set ${v} mm`,
+    'lt.realL': (a, b) => `Worked out for a tube of ${b} mm, as entered. The original is ${a} mm long, end caps included, and needs its own shade.`, 'lt.setL': v => `Set ${v} mm`,
     'lt.missingPush': 'Nothing holds the shade: it needs a spider or disc pushed onto the bottom end, for the screw.', 'lt.setHold': 'Set up the parts',
     'lt.holeBig': d => `The hole for the hook is too big: at most Ø ${d} mm, so the part lies safely on the cap.`,
     'lt.restSlip': n => `Part ${n} carries the shade: fingers can slide in their slots. Use tabs through the wall.`, 'lt.restGlue': n => `Part ${n} carries the shade: tabs through the wall hold better than glue.`,
@@ -922,7 +922,7 @@ const STR = {
     'lt.pushNote': 'Die untere Schraube trägt nur den Schirm, nie die Lampe: Die Röhre am Haken aufhängen. Beim Lösen der Schraube den Schirm festhalten. Das obere Teil gegen Abheben sichern, mit ein paar Klebepunkten oder einem Kabelbinder.',
     'lt.desc.rest': 'Die Röhre hängt an ihrem eigenen Haken, der direkt in die obere Endkappe geschraubt ist. Die obere Spinne oder Scheibe liegt auf dieser Kappe – der Haken passt durch ihr Loch, die Kappe nicht – und trägt den Schirm. Unten führt ein Ring die untere Kappe. Zum Laden die Röhre nach unten herausziehen, ohne eine Schraube zu lösen.',
     'lt.oneRest': () => 'Der Schirm liegt auf der oberen Endkappe, die anderen Teile führen die Röhre.', 'lt.missingRest': 'Nichts hält den Schirm: Durch einen Ring rutscht die Kappe durch, und ein auf den oberen Rand geschobenes Teil löst sich nach oben. Der Schirm braucht oben eine Spinne oder Scheibe mit Zapfen durch die Wand.',
-    'lt.realL': (a, b) => `Astera gibt ${a} mm Länge mit Endkappen an, eingetragen sind ${b} mm. Alle Abstände hängen davon ab.`, 'lt.setL': v => `${v} mm einsetzen`,
+    'lt.realL': (a, b) => `Gerechnet für eine Röhre von ${b} mm, wie eingetragen. Das Original ist mit Endkappen ${a} mm lang und braucht einen eigenen Schirm.`, 'lt.setL': v => `${v} mm einsetzen`,
     'lt.missingPush': 'Nichts hält den Schirm: Er braucht unten eine aufgeschobene Spinne oder Scheibe für die Schraube.', 'lt.setHold': 'Teile passend einstellen',
     'lt.holeBig': d => `Das Loch für den Haken ist zu groß: höchstens Ø ${d} mm, damit das Teil sicher auf der Kappe liegt.`,
     'lt.restSlip': n => `Teil ${n} trägt den Schirm: Finger können in ihren Schlitzen rutschen. Zapfen durch die Wand verwenden.`, 'lt.restGlue': n => `Teil ${n} trägt den Schirm: Zapfen durch die Wand halten besser als Kleber.`,
@@ -5323,7 +5323,7 @@ function renderInfo(p, doc) {
     let html = `<p style="margin:0">${t(tg ? 'lt.info' : 'mt.info', g.di.toFixed(1), (2 * g.ro).toFixed(1), fmt(p.socketHole))}</p>`;
     if (tg) {
       const real = TUBES[p.lampType].L;
-      if (Math.abs(p.tubeL - real) > 3) html += `<p class="warn">${esc(t('lt.realL', fmt(real), fmt(p.tubeL)))} <a href="#" data-setl="${real}">${esc(t('lt.setL', fmt(real)))}</a></p>`;
+      if (Math.abs(p.tubeL - real) > 3) html += `<p>${esc(t('lt.realL', fmt(real), fmt(p.tubeL)))} <a href="#" data-setl="${real}">${esc(t('lt.setL', fmt(real)))}</a></p>`;
       if (tg.missing) html += `<p class="bad">${esc(t({ rest: 'lt.missingRest', push: 'lt.missingPush' }[p.tubeHold] || 'lt.missing'))}${p.tubeHold === 'rest' || p.tubeHold === 'push' ? ` <a href="#" data-sethold="1">${esc(t('lt.setHold'))}</a>` : ''}</p>`;
       else if (tg.one) html += `<p>${esc(t({ rest: 'lt.oneRest', push: 'lt.onePush' }[p.tubeHold] || 'lt.one', t('mt.from.' + (tg.a >= 0 ? 'top' : 'bottom')).toLowerCase()))}${Math.abs(tg.out) >= 0.1 ? ' ' + esc(t(tg.out > 0 ? 'lt.out' : 'lt.inside', fmt(Math.abs(tg.out)), t('mt.from.' + (tg.a >= 0 ? 'bottom' : 'top')).toLowerCase())) : ''}</p>`;
       else if (!tg.ok) html += `<p class="bad">${esc(t(tg.both ? 'lt.exact' : 'lt.short', fmt(p.boardH), fmt(tg.need)))} <a href="#" data-seth="${tg.need}">${esc(t('lt.setH', fmt(tg.need)))}</a></p>`;
@@ -5853,7 +5853,6 @@ function setLight(type = $('lampType').value, plug = false) {
   if (T) {
     if (plug) for (const [id, k] of [['tubeL', 'L'], ['tubeD', 'D'], ['tubeCap', 'cap']]) $(id).value = T[k];
     if (rest || push) {
-      if (Math.abs($('tubeL').value - T.L) > 3) $('tubeL').value = T.L;   // the cap has to meet the ring: the real length counts
       const end = from => lampParts.filter(q => q.from === from && !q.mid).sort((a, b) => a.offset - b.offset)[0] || lampParts[lampParts.push(newPart(from)) - 1];
       for (const from of ['top', 'bottom']) {
         const q = end(from);
