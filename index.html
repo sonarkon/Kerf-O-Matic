@@ -447,6 +447,7 @@
       <label data-tabs><span data-i18n="mt.tabCount"></span><input type="number" id="tabCount" value="4" min="2" max="24" step="1"></label>
       <label data-tabs><span data-i18n="mt.tabW"></span><input type="number" id="tabW" value="10" min="2" step="0.5"></label>
       <label data-rim><span data-i18n="mt.rim"></span><input type="number" id="rim" value="4" min="1" step="0.5"></label>
+      <label class="check span2" id="edgeWideRow"><input type="checkbox" id="edgeWide" checked> <span data-i18n="mt.edgeWide"></span></label>
     </div>
     <div class="desc" id="mountDesc"></div>
     <div class="desc" data-tube data-i18n="lt.src"></div>
@@ -625,7 +626,7 @@
 
 <script>
 // date of the last update; shown in the footer and stored in every saved file
-const VERSION = '2027.01.01.8';
+const VERSION = '2027.01.01.9';
 const $ = id => document.getElementById(id);
 const f = v => +v.toFixed(4);              // compact number for SVG output
 const fmt = v => String(+(+v).toFixed(3)); // for filenames / labels
@@ -677,6 +678,8 @@ const STR = {
     'mt.fix': 'Attachment at the ends', 'mt.fix.glue': 'Glued in (inside the cylinder)', 'mt.fix.tabs': 'Tabs & slots (parts on the ends)', 'mt.fix.edge': 'Edge interlock (fits the edge slots)',
     'mt.desc.edge': 'The part is pushed onto the cylinder edge: curved slots take the wall pieces between the open edge slots, and the part reaches through those slots to an outer rim. Needs open edges whose slots are at least one material thickness deep.',
     'mt.noNotches': p => `No usable edge slots on the ${p} edge: turn on “Open edges” and make sure the edge slots are at least one material thickness deep.`,
+    'mt.edgeWide': 'Edge interlock: wide fingers (half as many slots in the parts, about twice as wide)',
+    'mt.wideNo': 'No wide fingers here: they need whole and half slots taking turns along the edge (Pill or Rectangle, same size all around).',
     'mt.notches': (top, bottom) => `Edge interlock: ${top} slots at the top, ${bottom} at the bottom.`,
     'mt.tabCount': 'Tabs per part', 'mt.tabW': 'Tab width (mm)', 'mt.rim': 'Rim outside (mm)',
     'mt.tabsNote': 'Tabs for the Lamp mount are added to the top and bottom edges (set in Lamp mode).', 'mt.lampTabs': 'Cut Lamp tabs',
@@ -949,6 +952,8 @@ const STR = {
     'mt.fix': 'Befestigung an den Enden', 'mt.fix.glue': 'Eingeklebt (innen im Zylinder)', 'mt.fix.tabs': 'Zapfen & Schlitze (Teile auf den Enden)', 'mt.fix.edge': 'Randverzahnung (passt in die Randschlitze)',
     'mt.desc.edge': 'Das Teil wird auf die Zylinderkante gesteckt: Bogenschlitze nehmen die Wandstücke zwischen den offenen Randschlitzen auf, durch die Randschlitze reicht das Teil zu einem Außenrand. Braucht offene Ränder mit Randschlitzen von mindestens Materialstärke Tiefe.',
     'mt.noNotches': p => `Keine passenden Randschlitze an der ${p === 'top' ? 'oberen' : 'unteren'} Kante: „Ränder offen“ einschalten und Randschlitze mindestens materialstark tief machen.`,
+    'mt.edgeWide': 'Randverzahnung: breite Finger (halb so viele Schlitze in den Teilen, etwa doppelt so breit)',
+    'mt.wideNo': 'Breite Finger gehen hier nicht: Dafür müssen sich am Rand lange und kurze offene Schlitze abwechseln (Pill oder Rechteck, rundum gleich groß).',
     'mt.notches': (top, bottom) => `Randverzahnung: ${top} Schlitze oben, ${bottom} unten.`,
     'mt.tabCount': 'Zapfen pro Teil', 'mt.tabW': 'Zapfenbreite (mm)', 'mt.rim': 'Rand außen (mm)',
     'mt.tabsNote': 'Für die Lamp-Halterung bekommen Ober- und Unterkante Zapfen (eingestellt im Lamp-Modus).', 'mt.lampTabs': 'Lampen-Zapfen mitschneiden',
@@ -1355,7 +1360,7 @@ const NUM = ['spreadBal', 'boardW', 'boardH', 'thick', 'slotH', 'slotW', 'gapY',
              'socketHole', 'ringD', 'ringW', 'spokes', 'spokeW', 'hubW', 'mountClear', 'tabCount', 'tabW', 'rim',
              'marginX', 'copies', 'testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testVa', 'testVb', 'testPa', 'testPb', 'testPn', 'tubeL', 'tubeD', 'tubeCap'];
 const SEL = ['material', 'diaRef', 'shape', 'offsetMode', 'order', 'testParam', 'testKind', 'joint', 'lampType', 'tubeHold'];
-const CHK = ['seamless', 'openEdges', 'border', 'rotate', 'paramVisible', 'lampTabs', 'mountMarks', 'partMarks', 'diffuser', 'diffCut', 'nest', 'testLaser'];
+const CHK = ['seamless', 'openEdges', 'border', 'rotate', 'paramVisible', 'lampTabs', 'edgeWide', 'mountMarks', 'partMarks', 'diffuser', 'diffCut', 'nest', 'testLaser'];
 const MODES = ['pattern', 'creative', 'mount', 'test'];
 // the cylinder the mount mode builds parts for comes from the last Simple/Creative design
 let shellMode = 'pattern';
@@ -1402,6 +1407,8 @@ function writeParams(p) {
 // It becomes a linear modulator (the column grid stays fixed, so a changing
 // horizontal gap is expressed as a changing slot width).
 function migrate(p) {
+  // designs from before the wide fingers at the edge keep their narrow ones
+  if (p.edgeWide == null && Array.isArray(p.mountParts)) p = { ...p, edgeWide: false };
   // test strips from before there were kinds: one varied value, no laser line unless stored
   if (p.mode === 'test' && !p.testKind) p = { ...p, testKind: 'vary', testLaser: !!p.testLaser };
   if (!p.gradParam || p.gradParam === 'off' || p.creative) return p;
@@ -2406,10 +2413,39 @@ function firstBridgeDepth(shell, pos, th) {
   for (const r of shell.recs) {
     if (r.status !== 'cut' || !r.els || !r.els.length) continue;
     if (!(pos === 'top' ? r.y - r.hh < 0 : r.y + r.hh > H)) continue;
-    const depth = pos === 'top' ? r.y + r.hh : H - (r.y - r.hh);
+    const depth = r.stop?.[pos] ?? (pos === 'top' ? r.y + r.hh : H - (r.y - r.hh));
     if (depth >= shell.thick + 0.1) d = Math.min(d, depth);   // shallow notches do not open the wall
   }
   return isFinite(d) ? d : 0;
+}
+// Wide fingers for the edge interlock. Along an open edge, deep and shallow slots take turns and
+// leave a narrow bar between each two. The shallow ones are left out, so two bars and the slot
+// between them become one finger, and the deep ones get wider down to where the shallow ones
+// ended: a part pushed on stops at those shoulders, as deep as before. No slot is closed above
+// them, so the wall still bends. Returns the edges where the pattern allows it.
+function widenEdge(p, gen, w, h) {
+  const done = {}, k2 = Math.max(0, p.kerf || 0) / 2, n = gen.columns.length;
+  if (!p.edgeWide || !p.inLamp || n < 4) return done;
+  for (const pos of ['top', 'bottom']) {
+    if (endFix(p, pos) !== 'edge') continue;
+    const top = pos === 'top', depth = r => top ? r.y + r.hh : h - (r.y - r.hh);
+    const row = gen.columns.map(col => col.filter(r => (top ? r.y - r.hh < 0 : r.y + r.hh > h) && depth(r) >= p.thick + 0.1));
+    if (row.some(q => q.length !== 1 || !['Pill', 'Rectangle'].includes(q[0].shape))) continue;
+    const recs = row.map(q => q[0]), d = recs.map(depth), stop = Math.min(...d), odd = d[0] - stop < 0.05 ? 0 : 1, long = d[1 - odd];
+    const hw = recs[0].hw, bar = gen.stepX - 2 * hw, sh = Math.max(1, bar / 2), wide = hw + sh;
+    if (long - stop < hw + 1 || 2 * gen.stepX - 2 * wide < 2) continue;
+    if (recs.some((r, i) => Math.abs(r.hw - hw) > 0.01 || Math.abs(d[i] - (i % 2 === odd ? stop : long)) > 0.05 || (top ? r.y + r.hh > h : r.y - r.hh < 0))) continue;
+    recs.forEach((r, i) => {
+      if (i % 2 === odd) { gen.columns[i] = gen.columns[i].filter(q => q !== r); return; }
+      const Y = v => f(top ? v : h - v), W = wide - k2, a = Math.max(0.05, hw - k2), end = long - k2, x = v => f(r.x + v);
+      const tip = r.shape === 'Pill' ? `V${Y(end - a)} A${f(a)},${f(a)} 0 0 ${top ? 0 : 1} ${x(a)},${Y(end - a)}` : `V${Y(end)} H${x(a)}`;
+      const el = `<path d="M${x(-W)},${Y(0)} V${Y(stop - k2)} H${x(-a)} ${tip} V${Y(stop - k2)} H${x(W)} V${Y(0)}"/>`;
+      r.els = gen.slotSeam && p.joint !== 'pattern' && (r.x - wide < 0 || r.x + wide > w) ? clipToBand([el], w, 'x') : [el];
+      r.stop = { ...r.stop, [pos]: stop };
+    });
+    done[pos] = true;
+  }
+  return done;
 }
 // A ring has its own inner Ø (`ringD`); without it, it is as wide as the rim of a spider.
 // where a part sits, in words
@@ -2610,12 +2646,15 @@ function edgeSlots(p, notches, W, cx, cy, k2) {
   const r1 = g.rm - p.thick / 2 - c / 2 + k2, r2 = g.rm + p.thick / 2 + c / 2 - k2;
   const ang = x => 1.5 * Math.PI - 2 * Math.PI * x / W;
   const pt = (r, a) => `${f(cx + r * Math.cos(a))},${f(cy + r * Math.sin(a))}`;
-  return notches.map((n, i) => {
+  const els = notches.map((n, i) => {
     const next = notches[(i + 1) % notches.length];
     const x0 = n[1] - c / 2 + k2, x1 = (i + 1 < notches.length ? next[0] : next[0] + W) + c / 2 - k2;
     const a0 = ang(x0), a1 = ang(x1), large = Math.abs(a1 - a0) > Math.PI ? 1 : 0;
     return `<path d="M${pt(r2, a0)} A${f(r2)},${f(r2)} 0 ${large} 0 ${pt(r2, a1)} L${pt(r1, a1)} A${f(r1)},${f(r1)} 0 ${large} 1 ${pt(r1, a0)} Z"/>`;
   });
+  // with a cut order against heat, neighbours are cut a whole round or more apart, so the bars between them cool down
+  const m = ['spread', 'skip', 'skip3'].includes(p.order) && els.length >= 15 ? 5 : 1;
+  return [0, 2, 4, 1, 3].filter(g => g < m).flatMap(g => els.filter((_, i) => i % m === g));
 }
 // Slots for the cylinder tabs, on the wall's centre line. The angles match the
 // tab positions around the cylinder in the 3D view and the assembly export.
@@ -2880,6 +2919,7 @@ function buildDoc(p) {
   doc.boards.push({ x: 0, y: 0, w, h, outline: doc.outline });
   if (gen) {
     doc.flex = flexAnalysis(p, gen);   // before the seam moves slots
+    doc.wide = widenEdge(p, gen, w, h);
     const joined = patternJoin(p, gen, w, h);
     if (joined) doc.outline = doc.boards[0].outline = joined;
     doc.cuts = orderCuts(gen.columns, p.order, p.spreadBal);
@@ -3742,6 +3782,7 @@ function render() {
   document.querySelectorAll('[data-diff]').forEach(el => { el.hidden = !p.diffuser; });
   document.querySelectorAll('[data-tabs]').forEach(el => { el.hidden = !anyTabs; });
   document.querySelectorAll('[data-rim]').forEach(el => { el.hidden = !fixes.some(x => x === 'tabs' || x === 'edge'); });
+  $('edgeWideRow').hidden = !fixes.includes('edge');
   const tube = TUBES[p.lampType] ? p.tubeHold : null;
   document.querySelectorAll('[data-tube]').forEach(el => { el.hidden = !tube; });
   $('tubeCap').closest('label').hidden = tube !== 'sleeve';
@@ -4110,7 +4151,7 @@ async function readShareHash() {
 // Links hold only what differs from these values, so they must never change:
 // "Open edges" was off by default when the first links and QR codes were made,
 // and test strips had no line with the laser settings.
-const linkDefaults = () => ({ ...formDefaults(), openEdges: false, testLaser: false });
+const linkDefaults = () => ({ ...formDefaults(), openEdges: false, testLaser: false, edgeWide: false });
 function formDefaults() {
   const d = {};
   for (const k of NUM) d[k] = parseFloat($(k).defaultValue) || 0;
@@ -5418,6 +5459,7 @@ function renderInfo(p, doc) {
     if (doc.mount.parts.some(q => q.fix === 'edge')) {
       const used = [...new Set(doc.mount.parts.filter(q => q.fix === 'edge').map(q => q.pos))], nt = doc.mount.notches;
       for (const pos of used) if (!nt[pos].length) html += `<p class="bad">${esc(t('mt.noNotches', pos))}</p>`;
+      if (p.edgeWide && used.some(pos => nt[pos].length && !doc.shell.wide?.[pos])) html += `<p class="warn">${esc(t('mt.wideNo'))}</p>`;
       notes.push(t('mt.notches', nt.top?.length ?? 0, nt.bottom?.length ?? 0));
     }
     notes.push(t('mt.from', t('mode.' + (p.shellMode || 'pattern'))));
