@@ -646,10 +646,11 @@ const STR = {
     'lt.src': 'Length and Ø come from Astera’s data sheets, the cap length from their CAD model (Helios: measured in the drawing). Astera’s own figures for the Titan’s cap Ø differ (42.4 and 43.4 mm): measure your tube before cutting.',
     'lt.dist.screw': d => `<b>Between the parts (inner faces)</b> ${d} mm – the tube length`, 'lt.dist.sleeve': (d, c) => `<b>Between the parts (centre to centre)</b> ${d} mm – the middle of both caps, ${c} mm long`,
     'lt.short': (h, n) => `The tube does not fit: the shade is ${h} mm high, it needs ${n} mm.`, 'lt.exact': (h, n) => `With tabs at both ends the height of the shade sets the distance: it is ${h} mm and has to be ${n} mm.`, 'lt.setH': n => `Set the height to ${n} mm`,
-    'lt.missing': 'The tube needs a spider or disc with a hole at the top or the bottom.', 'lt.blocks': n => `Part ${n} is in the way of the tube: use a ring there.`, 'lt.narrow': n => `The shade or part ${n} is too narrow for the tube.`,
+    'lt.missing': 'The tube needs a spider or disc with a hole at the top or the bottom.', 'lt.blocks': n => `Part ${n} is in the way of the tube: use a ring there, or a spider the tube passes through.`, 'lt.narrow': n => `The shade or part ${n} is too narrow for the tube.`,
     'lt.heat': (m, c) => `The tube gets up to 70 °C hot outside. Astera says: do not cover the light and use it only where it is ventilated. Use spiders instead of discs, leave plenty of room around the tube, run it dimmed and check the temperature – ${m} softens from about ${c} °C.`,
     'lt.heatWood': 'The tube gets up to 70 °C hot outside. Astera says: do not cover the light and use it only where it is ventilated. Use spiders instead of discs, leave plenty of room around the tube, run it dimmed and check the temperature.',
-    'lt.one': pos => `The tube is held at the ${pos} only; rings guide the rest.`, 'lt.out': (v, pos) => `It sticks out ${v} mm at the ${pos}.`, 'lt.inside': (v, pos) => `It ends ${v} mm inside the shade at the ${pos}.`,
+    'lt.pass': 'Tube passes through (not screwed on)', 'lt.shut': n => `Part ${n}: no room for openings next to the large hole – make the hub or the rim narrower.`,
+    'lt.one': pos => `The tube is held at the ${pos} only; the other parts guide it.`, 'lt.out': (v, pos) => `It sticks out ${v} mm at the ${pos}.`, 'lt.inside': (v, pos) => `It ends ${v} mm inside the shade at the ${pos}.`,
     'lt.ring': n => `Part ${n} sits close around the tube: it centres the shade, but also holds back the warm air rising inside. Check the temperature there first.`,
     'lt.plug': 'Both parts are plugged in: their tabs sit in slots in the wall, so neither can fall out. Put the parts in while you roll the shade around them.', 'lt.play': v => `The lower slots are ${v} mm taller above and below the tabs, so the shade can expand when it gets warm.`,
     'lt.bolt': th => `M5 screw: length = ${th} mm material + washer + 4 to 8 mm in the cap. Astera’s own eyebolt reaches in 4 mm; the depth of the thread is not stated, so check that a longer screw does not hit the bottom. Keep the small hole next to the thread free (probably for pressure equalisation). For hanging, Astera asks for a second, independent safety attachment.`,
@@ -904,10 +905,11 @@ const STR = {
     'lt.src': 'Länge und Ø stammen aus den Datenblättern von Astera, die Kappenlänge aus dem CAD-Modell (Helios: aus der Zeichnung abgemessen). Zum Kappen-Ø der Titan macht Astera zwei Angaben (42,4 und 43,4 mm): vor dem Schneiden an der eigenen Röhre nachmessen.',
     'lt.dist.screw': d => `<b>Zwischen den Teilen (Innenflächen)</b> ${d} mm – die Röhrenlänge`, 'lt.dist.sleeve': (d, c) => `<b>Zwischen den Teilen (Mitte zu Mitte)</b> ${d} mm – die Mitte beider Kappen, je ${c} mm lang`,
     'lt.short': (h, n) => `Die Röhre passt nicht: Der Schirm ist ${h} mm hoch, nötig sind ${n} mm.`, 'lt.exact': (h, n) => `Mit Zapfen an beiden Enden bestimmt die Höhe des Schirms den Abstand: Sie ist ${h} mm und muss ${n} mm sein.`, 'lt.setH': n => `Höhe auf ${n} mm setzen`,
-    'lt.missing': 'Die Röhre braucht oben oder unten eine Spinne oder eine Scheibe mit Loch.', 'lt.blocks': n => `Teil ${n} ist der Röhre im Weg: dort einen Ring verwenden.`, 'lt.narrow': n => `Der Schirm oder Teil ${n} ist zu eng für die Röhre.`,
+    'lt.missing': 'Die Röhre braucht oben oder unten eine Spinne oder eine Scheibe mit Loch.', 'lt.blocks': n => `Teil ${n} ist der Röhre im Weg: dort einen Ring verwenden oder eine Spinne, durch die die Röhre hindurchgeht.`, 'lt.narrow': n => `Der Schirm oder Teil ${n} ist zu eng für die Röhre.`,
     'lt.heat': (m, c) => `Die Röhre wird außen bis zu 70 °C heiß. Astera schreibt: Leuchte nicht abdecken, nur an belüfteten Orten verwenden. Spinnen statt Scheiben nehmen, viel Platz um die Röhre lassen, gedimmt betreiben und die Temperatur prüfen – ${m} wird ab etwa ${c} °C weich.`,
     'lt.heatWood': 'Die Röhre wird außen bis zu 70 °C heiß. Astera schreibt: Leuchte nicht abdecken, nur an belüfteten Orten verwenden. Spinnen statt Scheiben nehmen, viel Platz um die Röhre lassen, gedimmt betreiben und die Temperatur prüfen.',
-    'lt.one': pos => `Die Röhre wird nur ${pos} gehalten, Ringe führen den Rest.`, 'lt.out': (v, pos) => `Sie ragt ${pos} ${v} mm heraus.`, 'lt.inside': (v, pos) => `Sie endet ${pos} ${v} mm innerhalb des Schirms.`,
+    'lt.pass': 'Röhre geht hindurch (nicht verschraubt)', 'lt.shut': n => `Teil ${n}: Neben dem großen Loch ist kein Platz für Öffnungen – Nabe oder Rand schmaler machen.`,
+    'lt.one': pos => `Die Röhre wird nur ${pos} gehalten, die anderen Teile führen sie.`, 'lt.out': (v, pos) => `Sie ragt ${pos} ${v} mm heraus.`, 'lt.inside': (v, pos) => `Sie endet ${pos} ${v} mm innerhalb des Schirms.`,
     'lt.ring': n => `Teil ${n} sitzt eng um die Röhre: Es zentriert den Schirm, hält aber auch die warme Luft auf, die innen aufsteigt. Dort zuerst die Temperatur prüfen.`,
     'lt.plug': 'Beide Teile sind eingesteckt: Ihre Zapfen sitzen in Schlitzen in der Wand, so kann keines herausfallen. Die Teile beim Rollen des Schirms einsetzen.', 'lt.play': v => `Die unteren Schlitze sind über und unter den Zapfen je ${v} mm höher, damit sich der Schirm bei Wärme ausdehnen kann.`,
     'lt.bolt': th => `M5-Schraube: Länge = ${th} mm Material + Unterlegscheibe + 4 bis 8 mm in der Kappe. Asteras eigene Ösenschraube ragt 4 mm hinein; die Gewindetiefe ist nicht angegeben, also prüfen, dass eine längere Schraube nicht aufsitzt. Das kleine Loch neben dem Gewinde frei lassen (vermutlich Druckausgleich). Zum Aufhängen verlangt Astera eine zweite, unabhängige Sicherung.`,
@@ -1299,7 +1301,7 @@ fillMaterials();
 let creative = { bands: [], mods: [] };
 // Lamp parts: at the top or bottom of the shade, optionally moved inward by an offset
 const PART_KINDS = ['spider', 'disc', 'closed', 'ring'];
-const newPart = (from = 'top') => ({ kind: from === 'top' ? 'spider' : 'ring', from, offset: 0, fix: 'glue', mid: false, snap: false });
+const newPart = (from = 'top') => ({ kind: from === 'top' ? 'spider' : 'ring', from, offset: 0, fix: 'glue', mid: false, snap: false, pass: false });
 const defaultParts = () => [newPart('top'), newPart('bottom')];
 let lampParts = defaultParts();
 // the card lists: bands and modulators of the Creative design, parts of the lamp
@@ -2384,12 +2386,12 @@ function firstBridgeDepth(shell, pos, th) {
 // A ring has its own inner Ø (`ringD`); without it, it is as wide as the rim of a spider.
 // where a part sits, in words
 const partPlace = (pos, offset, mid) => mid ? t('mt.from.mid') : t('mt.from.' + pos) + (offset > 0 ? ` +${fmt(offset)} mm` : '');
-function mountGeometry(p, fix = 'glue', kind = 'spider') {
+function mountGeometry(p, fix = 'glue', kind = 'spider', pass = false) {
   const di = midDiameter(p) - p.thick, rm = midDiameter(p) / 2, tabs = fix === 'tabs', edge = fix === 'edge';
   // glued: inside the cylinder; tabs / edge interlock: reaching past the wall by the rim
   const ro = tabs || edge ? rm + p.thick / 2 + p.rim : (di - p.mountClear) / 2;
   const rw = tabs || edge ? rm - p.thick / 2 : ro;   // at least 2 mm of a ring stay
-  const rh = p.socketHole / 2, ri = kind === 'ring' && p.ringD > 0 ? Math.min(p.ringD / 2, rw - 2) : rw - p.ringW, rhub = rh + p.hubW;
+  const rh = (pass ? p.ringD || p.tubeD + 1 : p.socketHole) / 2, ri = kind === 'ring' && p.ringD > 0 ? Math.min(p.ringD / 2, rw - 2) : rw - p.ringW, rhub = rh + p.hubW;
   return { di, rm, ro, rh, ri, rhub, tabs, edge, fix, ok: ro > 0 && rh > 0.5 && ri > rhub + 1 && p.spokeW / 2 < rhub };
 }
 // Astera tubes: length over all, Ø and length of the metal end caps (the body is Ø 40), and
@@ -2397,10 +2399,12 @@ function mountGeometry(p, fix = 'glue', kind = 'spider') {
 // Cap length: Astera's STEP model of the Titan; for the Helios measured in the data sheet's
 // drawing. The STEP model has Ø 42.4 for the Titan's caps, the newer data sheet 43.4.
 const TUBES = { titan: { L: 1035, D: 43.4, cap: 14 }, helios: { L: 550, D: 43, cap: 14 } }, TUBE_BODY = 40;
-const holdsTube = q => !q.mid && (q.kind === 'spider' || q.kind === 'disc');
+const holdsTube = q => !q.mid && !q.pass && (q.kind === 'spider' || q.kind === 'disc');
 // The tube holds both parts at a fixed distance, but a plastic shade grows and shrinks more with
 // the temperature than the tube: room above and below the tabs of the lower part (1.5 mm per metre).
 const tubePlay = (p, part) => part?.auto && part.from === 'bottom' && part.fix === 'through' && p.tubeHold !== 'sleeve' && matOf(p).plastic ? Math.round(p.tubeL * 0.015) / 10 : 0;
+// a spider or disc the tube runs through: in the middle always, at the ends by choice
+const passesTube = (p, q) => !!TUBES[p.lampType] && !!(q.mid || q.pass) && (q.kind === 'spider' || q.kind === 'disc');
 // Where the tube and the two parts holding it go. Screwed on: the inner faces of the parts
 // touch the outer faces of the caps, one tube length apart. Pushed through: each part sits at the
 // middle of its cap. `y`: inner face of the top part, from the top edge of the shade.
@@ -2420,12 +2424,14 @@ function tubeGeo(p) {
 }
 // The offsets of those two parts follow from the tube; the cards show them
 function placeTube(p) {
-  for (const q of lampParts) { delete q.auto; if (TUBES[p.lampType] && holdsTube(q) && q.fix === 'edge') q.fix = 'glue'; }
+  // a part that stops holding the tube goes back to the offset it had before (`own`)
+  for (const q of lampParts) { if (q.auto && q.own > 0) q.offset = q.own; delete q.auto; delete q.own; delete q.holds; if (TUBES[p.lampType] && holdsTube(q) && q.fix === 'edge') q.fix = 'glue'; }
   // in the middle of the shade: measured from the top, and kept there when the height changes
   for (const q of lampParts) if (q.mid) { q.from = 'top'; q.offset = Math.max(0, +((p.boardH - p.thick) / 2).toFixed(2)); }
   p.mountParts = JSON.parse(JSON.stringify(lampParts));
   const g = tubeGeo(p);
-  if (g && !g.one) [g.a, g.b].forEach((i, k) => { if (i >= 0) for (const q of [lampParts[i], p.mountParts[i]]) { q.offset = g.off[k]; q.auto = true; } });
+  if (g && g.one) for (const q of [lampParts, p.mountParts]) q[Math.max(g.a, g.b)].holds = true;
+  if (g && !g.one) [g.a, g.b].forEach((i, k) => { if (i >= 0) for (const q of [lampParts[i], p.mountParts[i]]) { q.own = q.offset; q.offset = g.off[k]; q.auto = true; } });
 }
 // A part at the very end uses the attachment chosen for the ends; a part moved
 // inward sits inside the tube: glued in, or with tabs through slots in the wall.
@@ -2514,7 +2520,8 @@ function fingerRest(p, part, shell) {
   }
   return best && { n: best.n, moved: +(best.y - want).toFixed(2), offset: +(part.from === 'bottom' ? H - best.y : best.y - th).toFixed(4) };
 }
-const restsOnBridge = q => q.snap && !q.auto && q.fix === 'fingers' && q.offset > 0;
+// (not for the part that holds the tube: there the shade hangs on the part, not the part on the shade)
+const restsOnBridge = q => q.snap && !q.auto && !q.holds && q.fix === 'fingers' && q.offset > 0;
 // Open edge slots of the cylinder at its top or bottom edge, as x ranges of
 // their opening (nominal, after the kerf). Only slots at least one material
 // thickness deep count: the part has to pass through them.
@@ -2651,8 +2658,8 @@ function spiderWindows(cx, cy, ri, rhub, w, n) {
   }
   return out;
 }
-function mountPartEls(p, kind, cx, cy, k2, notches, W, fix = 'glue', fingers = []) {
-  const g = mountGeometry(p, fix, kind), holes = [];
+function mountPartEls(p, kind, cx, cy, k2, notches, W, fix = 'glue', fingers = [], pass = false) {
+  const g = mountGeometry(p, fix, kind, pass), holes = [];
   // too little room: a spider without openings (disc with hole); a hole or ring opening must leave material
   if (kind === 'ring') { if (g.ri > 0.5) holes.push(circlePath(cx, cy, g.ri - k2)); }
   else if (kind !== 'closed') {
@@ -2693,13 +2700,13 @@ function buildMountDoc(p) {
   // … and the parts below it, in rows as wide as the shade
   let x = 0, y0 = sh.h + 2 * pad + 10, rowH = 0, wMax = 0;
   for (const part of parts) {
-    const gp = mountGeometry(p, part.fix, part.kind);
+    const pass = passesTube(p, part), gp = mountGeometry(p, part.fix, part.kind, pass);
     if (!(gp.ro > 0)) continue;
     const fingers = part.fix === 'fingers' ? slotFingers(p, part, sh) : [];
     const rx = (part.fix === 'through' || fingers.length ? gp.rm + p.thick / 2 : gp.ro) + k2;   // tabs and fingers reach to the outside of the wall
     if (x > 0 && x + 2 * rx > Math.max(sh.w, 2 * rx)) { x = 0; y0 += rowH + gap; rowH = 0; }
     const cx = x + rx, cy = y0 + rx, kind = part.kind;
-    const els = mountPartEls(p, kind, cx, cy, k2, doc.mount.notches[part.from], W, part.fix, fingers);
+    const els = mountPartEls(p, kind, cx, cy, k2, doc.mount.notches[part.from], W, part.fix, fingers, pass);
     doc.cuts.push(...els.holes);
     doc.borders.push(...els.outer);
     doc.boards.push({ path: els.outer[0] });   // the real outline, so tabs and fingers show
@@ -2708,7 +2715,7 @@ function buildMountDoc(p) {
     const marks = p.partMarks === false ? null : partMarks(p, part.fix, kind, gp, cx, cy, label);
     if (marks) doc.labels.push(...marks);
     else doc.notes.push(`<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="central" font-size="3">${esc(label)}</text>`);   // no room: information only
-    doc.mount.parts.push({ pos: part.from, offset: part.offset || 0, fix: part.fix, n: part.i + 1, kind, cx, cy, mid: !!part.mid, rest: part.rest, ri: gp.ri, ro: gp.ro, rx, els, fingers, stopDepth: part.stopDepth, engrave: marks ? [...marks] : [], note: marks ? null : doc.notes[doc.notes.length - 1] });
+    doc.mount.parts.push({ pos: part.from, offset: part.offset || 0, fix: part.fix, n: part.i + 1, kind, cx, cy, mid: !!part.mid, rest: part.rest, pass, open: gp.ok, rh: gp.rh, ri: gp.ri, ro: gp.ro, rx, els, fingers, stopDepth: part.stopDepth, engrave: marks ? [...marks] : [], note: marks ? null : doc.notes[doc.notes.length - 1] });
     x += 2 * rx + gap; rowH = Math.max(rowH, 2 * rx); wMax = Math.max(wMax, x - gap);
   }
   // diffuser: ring groove on the faces towards a diffuser section, and the sheets to cut
@@ -2717,7 +2724,7 @@ function buildMountDoc(p) {
     const plan = diffuserPlan(p, doc.mount.parts, sh.h);
     doc.mount.diffuser = plan;
     for (const q of doc.mount.parts) {
-      const n = plan.faces.get(q) || 0, g = mountGeometry(p, q.fix, q.kind);
+      const n = plan.faces.get(q) || 0, g = mountGeometry(p, q.fix, q.kind, q.pass);
       const inner = q.kind === 'ring' || q.kind === 'spider' ? g.ri : q.kind === 'disc' ? g.rh : 0;
       q.diffOk = plan.r2 < q.ro - 0.3 && plan.r1 > inner + 0.3;
       if (!n || !q.diffOk || !plan.ok) continue;
@@ -2883,7 +2890,7 @@ function paramLines(p, doc, bendPct = view3d.bend) {
     L.push(t('pl.mode', t('mode.mount')));
     L.push(t('pl.mountCyl', fmt(+g.di.toFixed(2)), fmt(p.thick), matOf(p).name));
     for (const prt of doc.mount.parts) L.push(t('pl.mountPart', `${prt.n} ${partPlace(prt.pos, prt.offset, prt.mid)}`,
-      `${t('mt.' + prt.kind)} (${t('mt.pf.' + prt.fix)}${prt.kind === 'ring' ? `, ${t('mt.innerShort')} ${fmt(+(2 * prt.ri).toFixed(2))} mm` : ''})`, fmt(+(2 * prt.ro).toFixed(2))));
+      `${t('mt.' + prt.kind)} (${t('mt.pf.' + prt.fix)}${prt.kind === 'ring' || prt.pass ? `, ${t('mt.innerShort')} ${fmt(+(2 * (prt.pass ? prt.rh : prt.ri)).toFixed(2))} mm` : ''})`, fmt(+(2 * prt.ro).toFixed(2))));
     const tg = tubeGeo(p);
     if (tg) L.push(t('pl.tube', t('lt.' + p.lampType), fmt(p.tubeL), fmt(p.tubeD), t('lt.' + p.tubeHold), fmt(+tg.dist.toFixed(2))));
     L.push(t('pl.mountDims', fmt(p.socketHole), fmt(p.ringW), p.spokes, fmt(p.spokeW), fmt(p.hubW), fmt(p.mountClear)));
@@ -3358,7 +3365,8 @@ function renderPartsUI() {
       `<label>${esc(t('mt.side'))}<select data-list="parts" data-i="${i}" data-k="from">${opt('top', t('mt.from.top'), q.mid ? 'mid' : q.from)}${opt('mid', t('mt.from.mid'), q.mid ? 'mid' : q.from)}${opt('bottom', t('mt.from.bottom'), q.mid ? 'mid' : q.from)}</select></label>` +
       numField('parts', i, 'offset', t('mt.offset'), q.offset, `min="0" step="1"${q.auto || q.mid ? ' disabled' : ''}`) +
       `<label>${esc(t('mt.pfix'))}<select data-list="parts" data-i="${i}" data-k="fix">${fixOptions(q)}</select></label>` +
-      (!q.auto && q.offset > 0 && q.fix === 'fingers' ? `<label class="check span2"><input type="checkbox" data-list="parts" data-i="${i}" data-k="snap"${q.snap ? ' checked' : ''}> <span>${esc(t('mt.snap'))}</span></label>` : '') +
+      (!q.auto && !q.holds && q.offset > 0 && q.fix === 'fingers' ? `<label class="check span2"><input type="checkbox" data-list="parts" data-i="${i}" data-k="snap"${q.snap ? ' checked' : ''}> <span>${esc(t('mt.snap'))}</span></label>` : '') +
+      (TUBES[$('lampType').value] && !q.mid && (q.kind === 'spider' || q.kind === 'disc') ? `<label class="check span2"><input type="checkbox" data-list="parts" data-i="${i}" data-k="pass"${q.pass ? ' checked' : ''}> <span>${esc(t('lt.pass'))}</span></label>` : '') +
       `</div></div>`;
   }).join('');
 }
@@ -3562,7 +3570,7 @@ function creativeInput(e) {
     if (sel) sel.innerHTML = fixOptions(item);
   }
   if (list === 'parts' && k === 'fix' && item.fix === 'fingers') item.snap = true;
-  if (list === 'parts' && (k === 'from' || k === 'kind' || k === 'fix')) { render(); renderPartsUI(); return; }   // other fields: offset locked, bridge option for fingers
+  if (list === 'parts' && (k === 'from' || k === 'kind' || k === 'fix' || k === 'pass')) { render(); renderPartsUI(); return; }   // other fields: offset locked, bridge option for fingers
   if (el.type === 'range') renderSoon(); else render();
 }
 // sliders fire continuously: render at most once per frame
@@ -3684,8 +3692,8 @@ function render() {
   $('holeL').textContent = t(tube ? 'lt.hole.' + tube : 'mt.hole');
   $('mountDesc').textContent = t(tube ? 'lt.desc.' + tube : 'mt.desc');
   // the cards follow when the tube moves its parts
-  const sig = JSON.stringify(lampParts.map(q => [q.auto, (q.auto || q.mid) && q.offset, q.kind, q.from, q.mid]));
-  if (sig !== partsSig) { partsSig = sig; if (!$('partList').contains(document.activeElement) || lampParts.some(q => q.auto || q.mid)) renderPartsUI(); }
+  const sig = JSON.stringify(lampParts.map(q => [q.auto, (q.auto || q.mid) && q.offset, q.kind, q.from, q.mid, q.pass, q.holds]));
+  if (sig !== partsSig) { partsSig = sig; if (!$('partList').contains(document.activeElement) || lampParts.some(q => q.auto || q.mid || q.holds)) renderPartsUI(); }
   $('jointDesc').textContent = p.joint === 'none' ? '' : p.joint === 'pattern' && !p.seamless ? t('joint.pattern.off')
     : t('joint.' + p.joint + '.d') + (p.border ? '' : t('joint.border'));
   $('testTo').disabled = p.testCount === 1;
@@ -4272,7 +4280,7 @@ function drawingSvg(p, doc, url) {
   out.push(dim(TX(-rOut), TY(-rMax), TX(rOut), TY(-rMax), 36, `Ø ${num(2 * rOut)} mm`, true, 13));
   out.push(dim(TX(-rIn), TY(-rMax), TX(rIn), TY(-rMax), 68, `Ø ${num(2 * rIn)} mm ${t('dr.inner')}`, true, 13));
   const topPart = [...parts].filter(q => q.pos === 'top').sort((a, b) => (a.offset || 0) - (b.offset || 0))[0];
-  if (topPart && (topPart.kind === 'spider' || topPart.kind === 'disc')) out.push(dim(TX(-p.socketHole / 2), TY(0), TX(p.socketHole / 2), TY(0), 0, `Ø ${num(p.socketHole)} mm`, true, 13));
+  if (topPart && (topPart.kind === 'spider' || topPart.kind === 'disc')) out.push(dim(TX(-topPart.rh), TY(0), TX(topPart.rh), TY(0), 0, `Ø ${num(+(2 * topPart.rh).toFixed(2))} mm`, true, 13));
   out.push(scaleBar(P.top.x + 16, P.top.y + P.top.h - 46, scT, stT.label));
   // ---- pattern detail: a window of the flat board around a slot near the middle, dimensioned
   const recs = sd.recs.filter(r => r.status === 'cut' && r.els && r.els.length && !r.wall && r.hh > 0 && r.k != null);
@@ -5269,14 +5277,17 @@ function renderInfo(p, doc) {
       }
       // other parts the tube has to pass
       for (const q of doc.mount.parts) if (!holders.includes(q)) {
-        if (q.kind !== 'ring' && !(q.kind !== 'closed' && p.socketHole > p.tubeD)) html += `<p class="bad">${esc(t('lt.blocks', q.n))}</p>`;
+        if (q.pass) {
+          if (2 * q.rh < p.tubeD + 0.5) html += `<p class="bad">${esc(t('lt.narrow', q.n))}</p>`;
+          else if (q.kind === 'spider' && !q.open) html += `<p class="bad">${esc(t('lt.shut', q.n))}</p>`;
+        } else if (q.kind !== 'ring' && !(q.kind !== 'closed' && p.socketHole > p.tubeD)) html += `<p class="bad">${esc(t('lt.blocks', q.n))}</p>`;
         else if (q.kind === 'ring' && 2 * mountGeometry(p, q.fix, q.kind).ri < p.tubeD + 0.5) html += `<p class="bad">${esc(t('lt.narrow', q.n))}</p>`;
         else if (q.kind === 'ring' && 2 * q.ri < p.tubeD + 10) html += `<p class="warn">${esc(t('lt.ring', q.n))}</p>`;
       }
     }
     // smallest inner Ø that fits ring + hub + hole (+1 mm between them), for glued-in parts
     const dNeed = Math.ceil(2 * (p.socketHole / 2 + p.hubW + 1 + p.ringW) + p.mountClear);
-    if (doc.mount.parts.some(q => q.kind === 'spider' || q.kind === 'disc') && !g.ok) html += `<p class="bad">${esc(t('mt.bad', dNeed))}</p>`;
+    if (doc.mount.parts.some(q => !q.pass && (q.kind === 'spider' || q.kind === 'disc')) && !g.ok) html += `<p class="bad">${esc(t('mt.bad', dNeed))}</p>`;
     // parts that leave the shade or overlap each other (height bands measured from the top)
     const H = doc.shell.h, band = q => q.fix === 'tabs' ? (q.pos === 'top' ? [-p.thick, 0] : [H, H + p.thick])
       : q.pos === 'top' ? [q.offset, q.offset + p.thick] : [H - q.offset - p.thick, H - q.offset];
@@ -5765,8 +5776,8 @@ function setLight(type = $('lampType').value, plug = false) {
   $('socketHole').value = !T ? 40 : hold === 'screw' ? 5.5 : +(T.D + 0.6).toFixed(1);
   if (plug || !T) $('ringD').value = T ? T.D + 1 : '';   // rings fit around the tube with 0.5 mm of air
   if (T) {
-    for (const [id, k] of [['tubeL', 'L'], ['tubeD', 'D'], ['tubeCap', 'cap']]) $(id).value = T[k];
-    for (const from of ['top', 'bottom']) if (!lampParts.some(q => q.from === from && holdsTube(q))) {
+    if (plug) for (const [id, k] of [['tubeL', 'L'], ['tubeD', 'D'], ['tubeCap', 'cap']]) $(id).value = T[k];
+    if (plug || !lampParts.some(holdsTube)) for (const from of ['top', 'bottom']) if (!lampParts.some(q => q.from === from && !q.mid && (holdsTube(q) || q.pass))) {
       const q = lampParts.find(x => x.from === from && !(x.offset > 0));
       if (q) q.kind = 'spider'; else lampParts.push({ ...newPart(from), kind: 'spider' });
     }
