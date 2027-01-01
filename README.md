@@ -24,7 +24,7 @@ A browser tool for laser-cut kerf bending (living hinge) patterns, made for **cy
 1. Enter the **width (= circumference)** and **height** of the board – or the diameter you want, and the width is calculated.
 2. Choose the **material** and its **thickness**, then a **shape** and the **slot** values.
 3. Check the **bendability** on the right and the preview (try *3D* and the lamp button).
-4. Cut a few **test strips from this design** to find the laser speed and check that it holds.
+4. Cut a few **test strips from this design** to find the laser settings and check that it holds.
 5. **Save SVG** and cut. For a lamp, switch to **Lamp** and save the complete cut set.
 
 Every section has a **↺** button that resets just that section to its defaults (for example only the lamp settings); *Reset settings* at the bottom resets everything.
@@ -35,7 +35,7 @@ Every section has a **↺** button that resets just that section to its defaults
 |---|---|
 | **Simple** | One even pattern across the board. |
 | **Creative** | Bands and modulators for lampshade designs on the same slot grid. |
-| **Test Pattern** | Labelled test strips from your design: find the laser speed, check the design, calibrate the material. |
+| **Test Pattern** | Labelled test strips from your design: find the laser settings, check the design, calibrate the material. |
 | **Lamp** | The parts for a pendant lamp (E27) around the Simple/Creative shade. |
 
 ### Simple
@@ -68,7 +68,7 @@ Everything from Simple, plus per-slot variation on the same grid, so the shade s
 
 Click **Test strips from this design** (next to the bendability values in Simple, Creative and Lamp), then work through the kinds of test in this order:
 
-1. **Laser: find the speed** – every strip is a piece of your design, cut at its own speed (by default 70–130 % of the suggestion). The speed is engraved; in the LightBurn project every strip is a layer with its speed, in the SVG a colour of its own to set by hand. Take the fastest strip that drops out on its own with clean bridges: *Use* makes its speed the setting for this material, thickness and laser power.
+1. **Laser: find speed and power** – one small card (about 70 × 65 mm) instead of whole strips: speed from left to right, power from top to bottom, both engraved. Every field has a few short slots with the slot width and the bridges of your design. In the LightBurn project every field is a layer with its speed and power already set; in the SVG it is a colour and layer of its own to set by hand. Click the best field in the app – the fastest one whose pieces fall out on their own with clean bridges, or one step slower for reserve – and its values become the setting for this material, thickness and laser power.
 2. **Check this design** – one strip cut out of your design where the strain is highest (with its bands, modulators, wall slots and the gap *Seamless* gives it). The app names the diameter it has to survive and where its limit is expected.
 3. **Calibrate the material** – a pattern chosen so that the strips should fail at about Ø 25–90 mm, where everyday objects are at hand. It depends only on the kind of material and the thickness, so the results stay valid whatever you design.
 

@@ -258,6 +258,12 @@
     main { min-height: 0; }
     .hint { display: none; }
   }
+  .lgrid { width: 100%; table-layout: fixed; border-spacing: 3px; border-collapse: separate; }
+  .lgrid th { font-weight: 400; text-align: center; padding: 0; }
+  .lgrid td { padding: 0; }
+  .lgrid button { width: 100%; height: 24px; padding: 0; border: 1px solid var(--line, #555); border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
+  .lgrid button:hover { border-color: var(--accent); }
+  .lgrid button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 </style>
 </head>
 <body>
@@ -317,11 +323,14 @@
       <label data-kind="vary"><span data-i18n="testTo"></span><input type="number" id="testTo" value="3" min="0" step="0.1"></label>
       <label data-kind="laser"><span data-i18n="testVa"></span><input type="number" id="testVa" value="" min="0" step="0.5"></label>
       <label data-kind="laser"><span data-i18n="testVb"></span><input type="number" id="testVb" value="" min="0" step="0.5"></label>
-      <label data-kind="vary laser cal"><span data-i18n="testCount"></span><input type="number" id="testCount" value="5" min="1" max="30" step="1"></label>
-      <label><span data-i18n="testSize"></span>
+      <label data-kind="laser"><span data-i18n="testPa"></span><input type="number" id="testPa" value="" min="0" max="100" step="5"></label>
+      <label data-kind="laser"><span data-i18n="testPb"></span><input type="number" id="testPb" value="" min="0" max="100" step="5"></label>
+      <label data-kind="laser"><span data-i18n="testPn"></span><input type="number" id="testPn" value="3" min="1" max="4" step="1"></label>
+      <label data-kind="vary laser cal"><span data-i18n="testCount" id="testCountL"></span><input type="number" id="testCount" value="5" min="1" max="30" step="1"></label>
+      <label data-kind="vary design cal"><span data-i18n="testSize"></span>
         <span style="display:flex;gap:4px"><input type="number" id="testW" value="80" min="10" step="1"><input type="number" id="testH" value="60" min="5" step="1"></span>
       </label>
-      <label class="check span2"><input type="checkbox" id="testLaser" checked> <span data-i18n="testLaser"></span></label>
+      <label class="check span2" data-kind="vary design cal"><input type="checkbox" id="testLaser" checked> <span data-i18n="testLaser"></span></label>
     </div>
     <div class="desc" id="testNote"></div>
     <button type="button" class="fixbtn" id="testBack"></button>
@@ -691,17 +700,18 @@ const STR = {
     'slotH': 'Slot length (mm)', 'slotW': 'Slot width (mm)', 'gapY': 'Vertical gap (mm)', 'gapX': 'Horizontal gap (mm)',
     'offsetMode': 'Vertical offset', 'off.top': 'Top aligned', 'off.center': 'Centered', 'off.custom': 'Custom', 'offset': 'Offset (mm)',
     'p.gapX': 'Horizontal gap', 'p.slotH': 'Slot length', 'p.gapY': 'Vertical gap', 'p.slotW': 'Slot width',
-    'testKind': 'What to test', 'tk.laser': '1 · Laser: find the speed', 'tk.design': '2 · Check this design', 'tk.cal': '3 · Calibrate the material', 'tk.vary': 'Own series (vary one value)',
-    'tk.laser.d': 'Every strip has the pattern of your design and is cut at its own speed, engraved on it.', 'tk.design.d': 'One strip cut out of your design where it is strained most – bend it to the real diameter.',
+    'testKind': 'What to test', 'tk.laser': '1 · Laser: find speed and power', 'tk.design': '2 · Check this design', 'tk.cal': '3 · Calibrate the material', 'tk.vary': 'Own series (vary one value)',
+    'tk.laser.d': 'One small card: speed from left to right, power from top to bottom. Every field has a few short slots with the width and bridges of your design.', 'tk.design.d': 'One strip cut out of your design where it is strained most – bend it to the real diameter.',
     'tk.cal.d': 'A pattern chosen so the strips should fail around everyday objects (about Ø 25–90 mm). It does not depend on your design.', 'tk.vary.d': 'All other values come from the fields below.',
     'testVa': 'Speed from (mm/s)', 'testVb': 'Speed to (mm/s)', 'toTest': 'Test strips from this design', 'testBack': m => `Back to the design (${m})`,
     'tn.h': (h, l) => `The strips are ${h} mm high, so that slots ${l} mm long still interlock.`, 'tn.apart': (l, h) => `Slots of ${l} mm cut the ${h} mm high strips apart. Make the strips higher.`,
-    'tl.title': 'Which strip is best?', 'tl.how': 'Take the fastest strip that drops out on its own and still has clean, unmelted bridges. Stay one step slower if it only just cut through.', 'tl.use': 'Use', 'tl.used': 'in use',
-    'tl.svg': 'In the SVG every strip has its own colour: set the speeds below for each colour. The LightBurn export already contains them.',
+    'testVn': 'Number of speeds', 'testPa': 'Power from (%)', 'testPb': 'Power to (%)', 'testPn': 'Number of powers',
+    'tl.title': 'Which field is best?', 'tl.how': 'Look for the fields whose slot pieces fall out on their own (with lines: light shines through) and whose bridges are clean and not melted. Click the fastest of them – or its neighbour one step slower, for some reserve.', 'tl.use': 'Use', 'tl.used': 'In use',
+    'tl.svg': 'In the SVG every field has its own colour and layer name: you have to set speed and power for each. The LightBurn export already contains them.',
     'td.need': 'Has to survive', 'td.eps': 'Expected strain', 'td.fail': 'Limit expected at', 'td.how': d => `Bend the strip slowly around something with Ø ${d} mm (or a little thinner, not thicker) and leave it there for a few days. No crack, no white marks: the design holds.`,
     'td.more': 'For some reserve, a second strip should also survive a clearly smaller diameter.', 'td.none': 'No estimate for this pattern – the strip shows whether it holds.', 'td.bad': 'The strip will probably break: first make the design softer, for example with “Optimize”.', 'tl.head': 'Result',
     'td.strip': 'The closed edge limits this design, so the strip includes that edge.',
-    'pl.laser': (a, b, n) => `Laser test: ${a} … ${b} mm/s in ${n} steps`, 'pl.design': d => `Design check: bend to inner Ø ${d} mm`, 'pl.cal': (a, b, n) => `Material calibration: horizontal gap ${a} … ${b} mm in ${n} steps`,
+    'pl.grid': (a, b, c, d) => `Laser test: ${a} … ${b} mm/s, ${c} … ${d} % power`, 'pl.design': d => `Design check: bend to inner Ø ${d} mm`, 'pl.cal': (a, b, n) => `Material calibration: horizontal gap ${a} … ${b} mm in ${n} steps`,
     'sec.test': 'Test strips', 'testParam': 'Varied parameter', 'testFrom': 'From (mm)', 'testTo': 'To (mm)',
     'testCount': 'Count', 'testSize': 'Strip W × H (mm)',
     'hint': 'Drag = pan · Wheel = zoom', 'hint3d': 'Drag = rotate · Right-drag = pan · Wheel = zoom', 'zoomOut': 'Zoom out', 'zoomIn': 'Zoom in', 'fit': 'Fit',
@@ -929,17 +939,18 @@ const STR = {
     'slotH': 'Schlitzlänge (mm)', 'slotW': 'Schlitzbreite (mm)', 'gapY': 'Steg vertikal (mm)', 'gapX': 'Steg horizontal (mm)',
     'offsetMode': 'Vertikaler Versatz', 'off.top': 'Oben bündig', 'off.center': 'Zentriert', 'off.custom': 'Eigener Wert', 'offset': 'Versatz (mm)',
     'p.gapX': 'Steg horizontal', 'p.slotH': 'Schlitzlänge', 'p.gapY': 'Steg vertikal', 'p.slotW': 'Schlitzbreite',
-    'testKind': 'Was testen?', 'tk.laser': '1 · Laser: Tempo finden', 'tk.design': '2 · Dieses Design prüfen', 'tk.cal': '3 · Material kalibrieren', 'tk.vary': 'Eigene Reihe (einen Wert variieren)',
-    'tk.laser.d': 'Jeder Streifen hat das Muster deines Designs und wird mit eigenem Tempo geschnitten, das eingraviert ist.', 'tk.design.d': 'Ein Streifen aus deinem Design, dort wo es am stärksten gedehnt wird – auf den echten Durchmesser biegen.',
+    'testKind': 'Was testen?', 'tk.laser': '1 · Laser: Tempo und Leistung finden', 'tk.design': '2 · Dieses Design prüfen', 'tk.cal': '3 · Material kalibrieren', 'tk.vary': 'Eigene Reihe (einen Wert variieren)',
+    'tk.laser.d': 'Eine kleine Karte: Tempo von links nach rechts, Leistung von oben nach unten. Jedes Feld hat ein paar kurze Schlitze mit Breite und Stegen aus deinem Design.', 'tk.design.d': 'Ein Streifen aus deinem Design, dort wo es am stärksten gedehnt wird – auf den echten Durchmesser biegen.',
     'tk.cal.d': 'Ein Muster, das so gewählt ist, dass die Streifen an Alltagsgegenständen versagen sollten (etwa Ø 25–90 mm). Es hängt nicht von deinem Design ab.', 'tk.vary.d': 'Alle anderen Werte kommen aus den Feldern unten.',
     'testVa': 'Tempo von (mm/s)', 'testVb': 'Tempo bis (mm/s)', 'toTest': 'Teststreifen aus diesem Design', 'testBack': m => `Zurück zum Design (${m})`,
     'tn.h': (h, l) => `Die Streifen sind ${h} mm hoch, damit ${l} mm lange Schlitze noch ineinandergreifen.`, 'tn.apart': (l, h) => `Schlitze mit ${l} mm trennen die ${h} mm hohen Streifen durch. Streifen höher machen.`,
-    'tl.title': 'Welcher Streifen ist der beste?', 'tl.how': 'Nimm den schnellsten Streifen, der von selbst herausfällt und dessen Stege sauber und nicht verschmolzen sind. War er nur knapp durch, eine Stufe langsamer bleiben.', 'tl.use': 'Übernehmen', 'tl.used': 'aktiv',
-    'tl.svg': 'Im SVG hat jeder Streifen eine eigene Farbe: Stell die Tempi unten je Farbe ein. Im LightBurn-Export sind sie schon eingetragen.',
+    'testVn': 'Anzahl Tempi', 'testPa': 'Leistung von (%)', 'testPb': 'Leistung bis (%)', 'testPn': 'Anzahl Leistungen',
+    'tl.title': 'Welches Feld ist das beste?', 'tl.how': 'Suche die Felder, deren Schlitzstücke von selbst herausfallen (bei Linien: Licht scheint durch) und deren Stege sauber und nicht verschmolzen sind. Klick auf das schnellste davon – oder für etwas Reserve auf das Feld eine Stufe langsamer.', 'tl.use': 'Übernehmen', 'tl.used': 'Aktiv',
+    'tl.svg': 'Im SVG hat jedes Feld eine eigene Farbe und einen Ebenennamen: Tempo und Leistung musst du je Feld einstellen. Im LightBurn-Export sind sie schon eingetragen.',
     'td.need': 'Muss aushalten', 'td.eps': 'Erwartete Dehnung', 'td.fail': 'Grenze erwartet bei', 'td.how': d => `Den Streifen langsam um etwas mit Ø ${d} mm biegen (oder etwas dünner, nicht dicker) und ein paar Tage so lassen. Kein Riss, nichts weiß angelaufen: Das Design hält.`,
     'td.more': 'Für etwas Reserve sollte ein zweiter Streifen auch einen deutlich kleineren Durchmesser aushalten.', 'td.none': 'Für dieses Muster gibt es keine Schätzung – der Streifen zeigt, ob es hält.', 'td.bad': 'Der Streifen bricht wahrscheinlich: das Design zuerst weicher machen, zum Beispiel mit „Optimieren“.', 'tl.head': 'Ergebnis',
     'td.strip': 'Der geschlossene Rand begrenzt dieses Design, deshalb ist er auf dem Streifen mit drauf.',
-    'pl.laser': (a, b, n) => `Lasertest: ${a} … ${b} mm/s in ${n} Stufen`, 'pl.design': d => `Design prüfen: auf Innen-Ø ${d} mm biegen`, 'pl.cal': (a, b, n) => `Material kalibrieren: Steg horizontal ${a} … ${b} mm in ${n} Stufen`,
+    'pl.grid': (a, b, c, d) => `Lasertest: ${a} … ${b} mm/s, ${c} … ${d} % Leistung`, 'pl.design': d => `Design prüfen: auf Innen-Ø ${d} mm biegen`, 'pl.cal': (a, b, n) => `Material kalibrieren: Steg horizontal ${a} … ${b} mm in ${n} Stufen`,
     'sec.test': 'Teststreifen', 'testParam': 'Variierter Parameter', 'testFrom': 'Von (mm)', 'testTo': 'Bis (mm)',
     'testCount': 'Anzahl', 'testSize': 'Streifen B × H (mm)',
     'hint': 'Ziehen = verschieben · Mausrad = zoomen', 'hint3d': 'Ziehen = drehen · Rechts ziehen = verschieben · Mausrad = zoomen', 'zoomOut': 'Verkleinern', 'zoomIn': 'Vergrößern', 'fit': 'Einpassen',
@@ -1259,7 +1270,7 @@ function newMod(p) {
 // ---------------------------------------------------------------- params
 const NUM = ['spreadBal', 'boardW', 'boardH', 'thick', 'slotH', 'slotW', 'gapY', 'gapX', 'offset', 'kerf', 'jointSize', 'diffW', 'diffGap', 'diffOverlap',
              'socketHole', 'ringW', 'spokes', 'spokeW', 'hubW', 'mountClear', 'tabCount', 'tabW', 'rim',
-             'marginX', 'copies', 'testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testVa', 'testVb'];
+             'marginX', 'copies', 'testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testVa', 'testVb', 'testPa', 'testPb', 'testPn'];
 const SEL = ['material', 'diaRef', 'shape', 'offsetMode', 'order', 'testParam', 'testKind', 'joint'];
 const CHK = ['seamless', 'openEdges', 'border', 'rotate', 'paramVisible', 'lampTabs', 'mountMarks', 'partMarks', 'diffuser', 'diffCut', 'nest', 'testLaser'];
 const MODES = ['pattern', 'creative', 'mount', 'test'];
@@ -1292,7 +1303,7 @@ function writeParams(p) {
   if (p.project != null) $('project').value = p.project;
   if (p.shellMode === 'pattern' || p.shellMode === 'creative') shellMode = p.shellMode;
   if (['pattern', 'creative', 'mount'].includes(p.testOf)) testOf = p.testOf; else if (p.shellMode) testOf = shellMode;
-  for (const k of ['testVa', 'testVb']) if (!p[k]) $(k).value = '';   // empty = suggested
+  for (const k of ['testVa', 'testVb', 'testPa', 'testPb']) if (!p[k]) $(k).value = '';   // empty = suggested
   if (p.creative) creative = { bands: p.creative.bands || [], mods: (p.creative.mods || []).map(m => ({ ...newMod(p), ...m })) };
   // parts list; older designs had one top and one bottom part
   if (Array.isArray(p.mountParts)) lampParts = p.mountParts.map(q => ({ ...newPart(q.from === 'bottom' ? 'bottom' : 'top'), ...q }));
@@ -2044,17 +2055,51 @@ const TEST_SPACING = 3;
 // ---- what the test strips are, by kind of test. Every strip: { v, q (its parameters),
 // head (large engraved line), set (its laser settings), cut (a piece of the design, or null) }.
 // `base` holds the parameters that identify the series (calibration results belong to them).
-const STRIP_COLORS = [[2, '#ff0000'], [4, '#d0d000'], [7, '#ff00ff'], [9, '#0000a0'], [11, '#00a000'], [13, '#c08000'], [14, '#00a0ff'], [15, '#a000a0'], [16, '#808080'], [18, '#bb7784'], [21, '#8cd78c'], [26, '#b45a00']];   // LightBurn's numbers and colours
+// LightBurn's layer numbers and colours for the fields of the laser test (0, 1, 3, 5, 6 are taken)
+const CELL_COLORS = [[2, '#ff0000'], [4, '#d0d000'], [7, '#ff00ff'], [8, '#b4b4b4'], [9, '#0000a0'], [10, '#a00000'], [11, '#00a000'], [12, '#a0a000'], [13, '#c08000'], [14, '#00a0ff'], [15, '#a000a0'], [16, '#808080'], [17, '#7d87b9'], [18, '#bb7784'], [19, '#4a6fe3'], [20, '#d33f6a'], [21, '#8cd78c'], [22, '#f0b98d'], [23, '#f6c4e1'], [24, '#fa9ed4'], [25, '#500a78'], [26, '#b45a00'], [27, '#004754'], [28, '#86fa88']];
 // the design behind the strips, without seam joint
 const designOf = p => ({ ...(p.testOf === 'mount' ? shellOf(p) : { ...p, mode: p.testOf || p.shellMode || 'pattern', lampTabs: false }), joint: 'none', nest: false, rotate: false });
 const designBend = p => p.testOf === 'mount' || !(bendFactor() > 0) ? midDiameter(p) : bendDiameter(p);   // mid-plane Ø it gets bent to
 const interlockH = (slotH, gapY) => Math.ceil(2.1 * (slotH + gapY) / 10 - 1e-9) * 10;   // about two rows, so the slots overlap
-function stripSpeeds(p) {
-  // around the suggestion, not around a speed taken over from the test: the strips stay as they were cut
-  const s = laserSuggest(p), own = laserSetting(p), c = s.v / s.n * own.n, n = clamp(p.testCount, 1, STRIP_COLORS.length);
-  const round = v => v >= 10 ? Math.round(v) : Math.max(0.5, Math.round(v * 10) / 10);
-  const a = p.testVa > 0 ? p.testVa : round(c * 0.7), b = p.testVb > 0 ? p.testVb : round(c * 1.3);
-  return { a, b, list: [...new Set(Array.from({ length: n }, (_, i) => p.testVa > 0 && !i ? a : p.testVb > 0 && i === n - 1 && i ? b : round(n === 1 ? a : a + (b - a) * i / (n - 1))))] };
+// Laser test: speeds and powers around the suggestion – not around values taken over from the
+// test, so the card stays as it was cut
+function laserGrid(p) {
+  const s = laserSuggest(p), c = s.v / s.n * laserSetting(p).n, np = clamp(Math.round(p.testPn), 1, 4), nv = clamp(p.testCount, 1, Math.min(8, Math.floor(CELL_COLORS.length / np)));
+  const rv = v => v >= 10 ? Math.round(v) : Math.max(0.5, Math.round(v * 10) / 10), r5 = v => Math.round(v / 5) * 5;
+  const row = (a, b, n, round) => [...new Set(Array.from({ length: n }, (_, i) => n === 1 ? a : i === 0 ? a : i === n - 1 ? b : round(a + (b - a) * i / (n - 1))))];
+  const auto = { va: rv(c * (nv > 1 ? 0.6 : 1)), vb: rv(c * 1.4), pa: Math.max(10, r5(s.pw - (np > 1 ? 15 : 0))), pb: Math.min(Math.max(90, s.pw), r5(s.pw + 15)) };
+  if (np > 1 && auto.pb - auto.pa < 30) auto.pa = auto.pb - 30;
+  const pc = v => clamp(v, 1, 100);
+  return { auto, v: row(p.testVa || auto.va, p.testVb || auto.vb, nv, rv), pw: row(pc(p.testPa || auto.pa), pc(p.testPb || auto.pb), np, Math.round) };
+}
+// The card: a field per speed and power with three columns of short slots, the middle one
+// split by a vertical gap, so both kinds of bridges of the design are in it
+function laserCard(p, q) {
+  const grid = laserGrid(p), set = laserSetting(p), S = SHAPES[SHAPES[q.shape].meander ? 'Pill' : q.shape], k2 = Math.max(0, p.kerf || 0) / 2;
+  const sw = S.line ? 0 : q.slotW, short = Math.min(q.slotH, Math.max(5, 2 * sw)), L = Math.max(Math.min(q.slotH, 15), 2 * short + q.gapY), pitch = sw + q.gapX, cw = 2 * pitch + sw;
+  const gap = 5, left = 12, top = 7.5, W = Math.max(40, left + grid.v.length * (cw + gap)), cells = [], labels = [];
+  const draw = (x, y, len) => S.line ? S.draw(x, y - len / 2, y + len / 2) : S.draw(x, y, Math.max(0, sw / 2 - k2), Math.max(0.05, len / 2 - k2));
+  const text = (x, y, str, fs, anchor) => labels.push(`<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-size="${fs}">${esc(str)}</text>`);
+  text(2, 5, 'mm/s', 2.6, 'start');
+  grid.v.forEach((v, i) => text(left + i * (cw + gap) + cw / 2, 5, fmt(v), 3, 'middle'));
+  grid.pw.forEach((pw, j) => {
+    const y = top + j * (L + gap) + L / 2;
+    text(2, y + 1.1, `${fmt(pw)}%`, 3, 'start');
+    grid.v.forEach((v, i) => {
+      const x = left + i * (cw + gap) + sw / 2, mid = (L + q.gapY) / 4;
+      cells.push({ v, pw, q, set: { ...set, v, pw }, color: CELL_COLORS[cells.length], engrave: [], outer: [],
+        cuts: [...draw(x, y, L), ...draw(x + pitch, y - mid, (L - q.gapY) / 2), ...draw(x + pitch, y + mid, (L - q.gapY) / 2), ...draw(x + 2 * pitch, y, L)] });
+    });
+  });
+  let y = top + grid.pw.length * (L + gap) + 0.5;
+  for (const str of [`${matOf(p).name} ${fmt(p.thick)}mm ${fmt(laser.w)}W ${set.n}x`, p.project]) {
+    if (!str) continue;
+    let out = str, fs = 2.6;
+    while (fs > 2 && textWidth(out, fs) > W - 4) fs = +(fs - 0.1).toFixed(1);
+    while (out.length > 4 && textWidth(out, fs) > W - 4) out = out.slice(0, -2) + '…';
+    text(2, y, out, fs, 'start'); y += 3.6;
+  }
+  return { cells, labels, grid, w: +W.toFixed(2), h: +(y - 1.1).toFixed(2) };
 }
 // Calibration pattern: horizontal gaps whose strips should fail at about Ø 25 … 90 mm.
 // It only depends on the kind of material and the thickness – not on the design or on
@@ -2118,8 +2163,8 @@ function testPlan(p) {
   const k = Math.max(piece.doc.flex?.k || 0, cut?.edge?.k || 0), plan = { kind, base: { ...q, testH: h }, w, h, zone, split, piece, D, k };
   if (kind === 'design') plan.strips = [{ v: +D.toFixed(1), q, head: `D ${fmt(+D.toFixed(1))} mm`, set, cut }];
   else {
-    Object.assign(plan, { speeds: stripSpeeds(p) });
-    plan.strips = plan.speeds.list.map(v => ({ v, q, head: `${fmt(v)} mm/s`, set: { ...set, v }, cut }));
+    const card = laserCard(p, q);
+    Object.assign(plan, { card, strips: card.cells, w: card.w, h: card.h, zone: 0 });
   }
   return plan;
 }
@@ -2589,8 +2634,14 @@ function buildDoc(p) {
 
   if (p.mode === 'test') {
     const plan = doc.plan = testPlan(p), { w, h, zone } = plan, n = plan.strips.length;
-    const spreadAll = [], own = plan.kind === 'laser';   // laser test: every strip is a job of its own
-    if (own) doc.strips = [];
+    if (plan.card) {   // laser test: one card, every field a job of its own
+      doc.strips = plan.strips;
+      doc.cuts = plan.strips.flatMap(c => c.cuts); doc.labels = plan.card.labels;
+      doc.boards.push({ x: 0, y: 0, w, h });
+      doc.borders.push(outlinePath(offsetOutline([[0, 0], [w, 0], [w, h], [0, h]], (p.kerf || 0) / 2)));
+      return Object.assign(doc, { count: doc.cuts.length, w, h, rotate: p.rotate });
+    }
+    const spreadAll = [];
     for (const [i, st] of plan.strips.entries()) {
       const { v, q } = st;
       // rotated output turns top→right, so stack in reverse to keep ascending values left → right
@@ -2601,12 +2652,12 @@ function buildDoc(p) {
       const dMin = fl.k ? fl.k / (mat.ok / 100) : null;
       doc.rows.push({ v, eps, dMin, reason: fl.reason });
       doc.boards.push({ x: 0, y: y0, w, h });
-      const nLab = doc.labels.length, nCut = doc.cuts.length, dx = st.cut ? zone + Math.max(0, w - zone - st.cut.w) / 2 : 0;
+      const dx = st.cut ? zone + Math.max(0, w - zone - st.cut.w) / 2 : 0;
       const columns = st.cut ? st.cut.columns : gen ? gen.columns : null;
       if (columns) {
         // the cuts one by one at the strip's place, so the order and its preview cover every strip
         const cols = columns.map(col => col.map(r => ({ ...r, x: r.x + dx, y: r.y + y0, els: r.els.map(e => shiftEl(e, dx, y0)) })));
-        if (p.order === 'spread' && !own) spreadAll.push(...cols.flat());   // spread over all strips together, below
+        if (p.order === 'spread') spreadAll.push(...cols.flat());   // spread over all strips together, below
         else doc.cuts.push(...orderCuts(cols, p.order, p.spreadBal));
       }
       doc.borders.push(outlinePath(offsetOutline([[0, y0], [w, y0], [w, y0 + h], [0, y0 + h]], (p.kerf || 0) / 2)));
@@ -2628,7 +2679,6 @@ function buildDoc(p) {
         const [str, fs] = fit(txt, fs0, min);
         doc.labels.push(`<text transform="translate(${x},${f(y0 + h / 2)}) rotate(-90)" text-anchor="middle" font-size="${fs}">${esc(str)}</text>`);
       });
-      if (own) doc.strips.push({ v, set: st.set, color: STRIP_COLORS[i], cuts: doc.cuts.slice(nCut), outer: doc.borders.slice(-1), engrave: doc.labels.slice(nLab) });
     }
     if (spreadAll.length) doc.cuts.push(...spreadCuts(spreadAll, p.spreadBal));
     doc.count = doc.cuts.length;
@@ -2738,8 +2788,8 @@ function paramLines(p, doc, bendPct = view3d.bend) {
   L.push(t('pl.mode', t('mode.' + p.mode)));
   if (p.mode === 'test') {
     const pn = doc.plan, sp = pn.strips, v = x => fmt(sp[x ? sp.length - 1 : 0].v);
-    L.push(pn.kind === 'vary' ? t('pl.test', t('p.' + p.testParam), fmt(p.testFrom), fmt(p.testTo), p.testCount) : pn.kind === 'design' ? t('pl.design', v(0)) : t('pl.' + pn.kind, v(0), v(1), sp.length));
-    L.push(t('pl.strip', fmt(+pn.w.toFixed(2)), fmt(pn.h), pn.zone));
+    L.push(pn.kind === 'vary' ? t('pl.test', t('p.' + p.testParam), fmt(p.testFrom), fmt(p.testTo), p.testCount) : pn.kind === 'design' ? t('pl.design', v(0)) : pn.kind === 'laser' ? t('pl.grid', v(0), v(1), fmt(sp[0].pw), fmt(sp[sp.length - 1].pw)) : t('pl.cal', v(0), v(1), sp.length));
+    L.push(pn.card ? `${fmt(pn.w)} × ${fmt(pn.h)} mm` : t('pl.strip', fmt(+pn.w.toFixed(2)), fmt(pn.h), pn.zone));
     p = { ...pn.base, project: p.project, mode: 'test' };   // the pattern on the strips
   } else {
     L.push(t('pl.board', fmt(p.boardW), fmt(p.boardH)));
@@ -2805,7 +2855,7 @@ function fileName(p, doc) {
   if (proj) parts.unshift(proj);
   if (p.mode === 'test') {
     const sp = pn.strips, last = sp[sp.length - 1].v;
-    if (pn.kind === 'laser') parts.push(`laser${fmt(sp[0].v)}-${fmt(last)}mms_x${sp.length}`, `${fmt(+pn.w.toFixed(1))}x${fmt(pn.h)}x${fmt(p.thick)}mm`);
+    if (pn.kind === 'laser') parts.push(`laser${fmt(sp[0].v)}-${fmt(last)}mms_${fmt(sp[0].pw)}-${fmt(sp[sp.length - 1].pw)}pct`, `${fmt(+pn.w.toFixed(1))}x${fmt(pn.h)}x${fmt(p.thick)}mm`);
     else if (pn.kind === 'design') parts.push(`design_D${fmt(sp[0].v)}`, `${fmt(+pn.w.toFixed(1))}x${fmt(pn.h)}x${fmt(p.thick)}mm`);
     else parts.push(p.testCount === 1 ? `${TEST_FILE[p.testParam]}${fmt(p.testFrom)}` : `${TEST_FILE[p.testParam]}${fmt(p.testFrom)}-${fmt(p.testTo)}x${p.testCount}`, `${fmt(p.testW)}x${fmt(p.testH)}x${fmt(p.thick)}mm`);
   } else {
@@ -3044,8 +3094,11 @@ function buildSVG(p, design, url) {
     for (const l of doc.labels) out.push('    ' + l);
     out.push('  </g>');
   }
-  if (doc.strips) for (const [i, q] of doc.strips.entries()) {   // laser test: a colour and layer per speed
-    out.push(`  <g id="strip-${i + 1}" inkscape:groupmode="layer" inkscape:label="${esc(laserLine(q.set))}" stroke="${q.color[1]}" stroke-width="0.1" fill="none"${tr}>`, ...[...q.cuts, ...q.outer].map(c => '    ' + c), '  </g>');
+  if (doc.strips) {
+  for (const [i, q] of doc.strips.entries()) {   // laser test: a colour and layer per field
+    out.push(`  <g id="strip-${i + 1}" inkscape:groupmode="layer" inkscape:label="${esc(laserLine(q.set))}" stroke="${q.color[1]}" stroke-width="0.1" fill="none"${tr}>`, ...q.cuts.map(c => '    ' + c), '  </g>');
+  }
+  out.push(`  <g id="outline" inkscape:groupmode="layer" inkscape:label="${esc(t('lb.outline'))}" stroke="#000000" stroke-width="0.1" fill="none"${tr}>`, ...doc.borders.map(b => '    ' + b), '  </g>');
   } else {
   out.push(`  <g id="cuts" inkscape:groupmode="layer" inkscape:label="${t('layer.cuts')}" stroke="#ff0000" stroke-width="0.1" fill="none"${tr}>`);
   for (const c of doc.cuts) out.push('    ' + c);
@@ -3504,6 +3557,7 @@ function render() {
   $('jointDesc').textContent = p.joint === 'none' ? '' : p.joint === 'pattern' && !p.seamless ? t('joint.pattern.off')
     : t('joint.' + p.joint + '.d') + (p.border ? '' : t('joint.border'));
   $('testTo').disabled = p.testCount === 1;
+  $('testCountL').textContent = t(p.testKind === 'laser' ? 'testVn' : 'testCount');
   $('testKindDesc').textContent = t('tk.' + p.testKind + '.d'); $('testBack').textContent = t('testBack', t('mode.' + testOf));
   if (p.offsetMode !== 'custom') $('offset').value = effectiveOffset(p, p.mode === 'test' ? p.testH : p.boardH);
   const dm = midDiameter(p);
@@ -3603,8 +3657,8 @@ const LB_LAYERS = [
 // Power, speed and passes per layer. Cutting: the app's values. Engraving: estimated from
 // the energy of the cut – lines about 0.3 mm deep, the groove a third of the thickness
 // (0.1 mm line distance, half a kerf). The diffuser is another material: nothing to suggest.
-// with a laser test, the cut layers are the strips, one per speed
-const lbLayers = doc => doc.strips ? LB_LAYERS.flatMap(l => l.k === 'cut' ? doc.strips.map((q, i) => ({ k: 's' + i, i: q.color[0], name: laserLine(q.set), set: q.set })) : l.k === 'outline' ? [] : [l]) : LB_LAYERS;
+// with a laser test, the slots are on a layer per field
+const lbLayers = doc => doc.strips ? LB_LAYERS.flatMap(l => l.k === 'cut' ? doc.strips.map((q, i) => ({ k: 's' + i, i: q.color[0], name: laserLine(q.set), set: q.set })) : [l]) : LB_LAYERS;
 const lbName = l => l.name || t('lb.' + l.k);
 function lbSettings(p, doc) {
   const s = laserSetting(p), v1 = s.v / s.n, th = Math.max(0.5, p.thick || 3);
@@ -3736,7 +3790,7 @@ function lbObjects(p, design) {
     const sd = doc.mount?.shade;
     main = [...(doc.objects || []), ...(sd ? [{ engrave: sd.engrave, cuts: sd.cuts, outer: sd.border }] : []),
       ...(doc.mount?.parts || []).map(q => ({ engrave: q.engrave || [], cuts: q.els.holes, outer: q.els.outer }))].map(object);
-  } else if (doc.strips) main = doc.strips.map((q, i) => [...read(q.engrave, 'mark'), ...read([...q.cuts, ...q.outer], 's' + i)]);
+  } else if (doc.strips) main = [[...read(doc.labels, 'mark'), ...doc.strips.flatMap((q, i) => read(q.cuts, 's' + i)), ...read(doc.borders, 'outline')]];
   else main = [object({ engrave: doc.labels, cuts: doc.cuts, outer: doc.borders })];
   const extra = [read(doc.back || [], 'back'), read((doc.diff || []).filter(e => e.startsWith('<rect')), 'diff'),
     read([...(doc.sheet ? [`<rect x="0" y="0" width="${f(doc.sheet.w)}" height="${f(doc.sheet.h)}"/>`] : []), ...(doc.notes || [])], 'info')];
@@ -3791,7 +3845,7 @@ function buildLightBurn(p, design) {
     settings.push(val('hide', 0), val('priority', i), '</CutSetting>');
   });
   // layer by layer; with a cut order of ours the file order has to stay, otherwise LightBurn plans the path
-  const free = p.order === 'none' && !doc.strips ? 1 : 0;   // strips: slots first, outline last, as in the file
+  const free = p.order === 'none' && !doc.strips ? 1 : 0;   // laser test: field by field, outline last, as in the file
   const prefs = { ByLayer: 0, ByGroup: -1, ByPriority: 1, WhichDirection: 0, InnerToOuter: free, ByDirection: 0, ReduceTravel: free, HideBacklash: 0,
     ReduceDirChanges: 0, ChooseCorners: 0, AllowReverse: 1, RemoveOverlaps: 0, OptimalEntryPoint: free };
   const text = ['Kerf-O-Matic v' + VERSION, `${matOf(p).name}, ${fmt(p.thick)} mm`,
@@ -3826,7 +3880,7 @@ const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').
 async function shareUrl(p) {
   const meta = JSON.parse(paramsJSON(p));
   // what the lamp does not need (and images, which never fit into a QR code)
-  for (const k of ['generator', 'unit', 'version', ...(meta.mode === 'test' ? [] : ['testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testParam', 'testLaser', 'testKind', 'testVa', 'testVb', 'testOf'])]) delete meta[k];
+  for (const k of ['generator', 'unit', 'version', ...(meta.mode === 'test' ? [] : ['testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testParam', 'testLaser', 'testKind', 'testVa', 'testVb', 'testPa', 'testPb', 'testPn', 'testOf'])]) delete meta[k];
   if (meta.creative && meta.creative.mods?.some(m => m.img)) return null;
   // only what differs from the page's defaults (the link fills in the rest)
   const def = linkDefaults();
@@ -4411,7 +4465,7 @@ function laserEstimate(p, design) {
     Object.assign(doc, { laserLen: len, laserTravel: travel, laserHop: hop });
   }
   const { v, n, sug } = laserSetting(p);
-  return { v, n, sug, len: doc.laserLen, travel: doc.laserTravel, sec: doc.strips ? doc.strips.reduce((a, q) => a + n * doc.laserLen / doc.strips.length / q.set.v, n * doc.laserHop) : n * (doc.laserLen / v + doc.laserHop) };
+  return { v, n, sug, len: doc.laserLen, travel: doc.laserTravel, sec: doc.strips ? doc.strips.reduce((a, q) => a + n * (doc.laserLen - 2 * (doc.w + doc.h)) / doc.strips.length / q.set.v, n * (doc.laserHop + 2 * (doc.w + doc.h) / v)) : n * (doc.laserLen / v + doc.laserHop) };
 }
 const timeText = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
 function updateLaser() {
@@ -5105,13 +5159,14 @@ function renderInfo(p, doc) {
     const pn = doc.plan, d0 = pn.piece?.d || p, longest = Math.max(...pn.strips.map(q => q.q.slotH));
     $('testNote').className = 'desc' + (pn.kind === 'vary' && longest >= pn.h ? ' warn' : '');
     $('testNote').innerHTML = pn.kind === 'vary' ? (longest >= pn.h ? esc(t('tn.apart', fmt(longest), fmt(pn.h))) + ` <a href="#" data-tall="${interlockH(longest, p.gapY)}">${esc(t('cal.tall', interlockH(longest, p.gapY)))}</a>` : '')
-      : pn.h > p.testH ? esc(t('tn.h', fmt(pn.h), fmt(pn.kind === 'cal' ? pn.base.slotH : d0.slotH))) : '';
+      : pn.kind !== 'laser' && pn.h > p.testH ? esc(t('tn.h', fmt(pn.h), fmt(pn.kind === 'cal' ? pn.base.slotH : d0.slotH))) : '';
     if (pn.kind === 'laser') {
       const own = laser.own[laserKey(p)] || {};
-      const auto = stripSpeeds({ ...p, testVa: 0, testVb: 0 });
-      $('testVa').placeholder = fmt(auto.a); $('testVb').placeholder = fmt(auto.b);
-      html += `<b>${esc(t('tl.title'))}</b><table>` + doc.strips.map(q => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:${q.color[1]}"></span>${fmt(q.v)} mm/s</td><td>` +
-        (own.v === q.v ? `<b class="ok">${esc(t('tl.used'))}</b>` : `<a href="#" data-speed="${q.v}">${esc(t('tl.use'))}</a>`) + '</td></tr>').join('') + `</table><p>${esc(t('tl.how'))}</p>` + (saveFormat === 'lbrn' ? '' : `<p class="warn">${esc(t('tl.svg'))}</p>`);
+      const gr = pn.card.grid, cur = laserSetting(p), taken = own.v && own.p;
+      for (const [id, k] of [['testVa', 'va'], ['testVb', 'vb'], ['testPa', 'pa'], ['testPb', 'pb']]) $(id).placeholder = fmt(gr.auto[k]);
+      html += `<b>${esc(t('tl.title'))}</b><table class="lgrid"><tr><th>mm/s</th>${gr.v.map(v => `<th>${fmt(v)}</th>`).join('')}</tr>` + gr.pw.map((pw, j) => `<tr><th>${fmt(pw)} %</th>` +
+        gr.v.map((v, i) => { const on = taken && own.v === v && own.p === pw; return `<td><button type="button" data-cell="${j * gr.v.length + i}" class="${on ? 'on' : ''}" title="${esc(`${fmt(v)} mm/s · ${fmt(pw)} %`)}" aria-pressed="${on}">${on ? '✓' : ''}</button></td>`; }).join('') + '</tr>').join('') +
+        `</table>` + (taken ? `<p class="ok">${esc(t('tl.used'))}: ${fmt(cur.v)} mm/s · ${fmt(cur.pw)} %</p>` : '') + `<p>${esc(t('tl.how'))}</p>` + (saveFormat === 'lbrn' ? '' : `<p class="warn">${esc(t('tl.svg'))}</p>`);
     } else if (pn.kind === 'design') {
       if (!(pn.k > 0)) html += `<div class="stats"><div><span>${esc(t('td.need'))}</span><strong>Ø ${fmt(+pn.D.toFixed(1))} mm</strong></div></div><p class="warn">${esc(t('td.none'))}</p><p>${esc(t('td.how', fmt(+pn.D.toFixed(1))))}</p>`;
       else {
@@ -5310,13 +5365,13 @@ $('calRows').addEventListener('input', e => {
   try { localStorage.setItem('kerf-calib', JSON.stringify(calib)); } catch (err) {}
   renderCalib(last.p, last.doc);
 });
-// take the speed of the best strip over for this material, thickness and power
+// take speed and power of the best field over for this material, thickness and power
 $('flexInfo').addEventListener('click', e => {
-  const v = +e.target.dataset?.speed;
-  if (!v) return;
-  e.preventDefault();
-  const k = laserKey(last.p);
-  laser.own[k] = { ...laser.own[k], v };
+  const c = last?.doc.strips?.[e.target.dataset?.cell];
+  if (!c) return;
+  const k = laserKey(last.p), own = { ...laser.own[k] };
+  if (own.v === c.v && own.p === c.pw) { delete own.v; delete own.p; } else Object.assign(own, { v: c.v, p: c.pw });   // a second click takes it back
+  laser.own[k] = own;
   try { localStorage.setItem('kerf-laser', JSON.stringify(laser)); } catch (err) {}
   render(); updateLaser();
 });
