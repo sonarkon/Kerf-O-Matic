@@ -855,7 +855,7 @@ const STR = {
     'lz.time': 'Cutting time', 'lz.noEngrave': 'without engraving', 'lz.len': 'Cut length', 'lz.travel': (m, n) => `+ ${m} travel${n > 1 ? `, × ${n} passes` : ''}`,
     'lz.hint': (v, n, pct) => `Suggested: ${v} mm/s, ${n} ${n > 1 ? 'passes' : 'pass'}, ${pct} % power`,
     'lz.tip.pmma': 'Acrylic: one strong, rather slow pass gives the clear, polished edge; several passes make it matt or stepped, so use them only if the laser is too weak. With the air assist running the edge turns out a little more matt; leave it on, it keeps flames down and protects the lens.',
-    'lz.tip.petg': 'PETG melts instead of evaporating: the air has to blow the melt out of the cut, or it closes again. One pass with moderate power, clean lens, air on, sheet a few millimetres above the bed. More power or more passes melt it again. Wider bridges and fewer slots help most with dense patterns.',
+    'lz.tip.petg': 'PETG melts instead of evaporating: the air has to blow the melt out of the cut, or it closes again. One pass with moderate power, clean lens, air on, sheet a few millimetres above the bed. More power or more passes melt it again. Wide openings help most: in our test pieces 4 and 5 mm wide came out far more easily than 2 mm ones, after bending the cold sheet gently.',
     'lz.tip.plywood': 'Plywood: one pass chars the edge less than several slow ones. Glue and knots differ from sheet to sheet.',
     'lz.tip.mdf': 'MDF: one pass, with good extraction – it makes a lot of smoke.',
     'lz.tip.all': 'Dense pattern? Spread the heat with the cut order (Columns in 3 groups). The suggested speed is a starting point for CO₂ lasers – test on scrap first. Leave the fields empty to use it.',
@@ -1110,7 +1110,7 @@ const STR = {
     'lz.time': 'Schnittzeit', 'lz.noEngrave': 'ohne Gravur', 'lz.len': 'Schnittlänge', 'lz.travel': (m, n) => `+ ${m} Leerfahrt${n > 1 ? `, × ${n} Durchgänge` : ''}`,
     'lz.hint': (v, n, pct) => `Vorschlag: ${v} mm/s, ${n} ${n > 1 ? 'Durchgänge' : 'Durchgang'}, ${pct} % Leistung`,
     'lz.tip.pmma': 'Acryl: Ein kräftiger, eher langsamer Durchgang gibt die klare, polierte Kante. Mehrere Durchgänge machen sie matt oder stufig, also nur, wenn der Laser zu schwach ist. Mit laufender Luft wird die Kante etwas matter; trotzdem anlassen, sie hält Flammen klein und schützt die Linse.',
-    'lz.tip.petg': 'PETG schmilzt, statt zu verdampfen: Die Luft muss die Schmelze aus dem Schnitt blasen, sonst schließt er sich wieder. Ein Durchgang mit mäßiger Leistung, saubere Linse, Luft an, Platte ein paar Millimeter über dem Tisch. Mehr Leistung oder weitere Durchgänge schmelzen es erneut auf. Bei dichten Mustern helfen breitere Stege und weniger Schlitze am meisten.',
+    'lz.tip.petg': 'PETG schmilzt, statt zu verdampfen: Die Luft muss die Schmelze aus dem Schnitt blasen, sonst schließt er sich wieder. Ein Durchgang mit mäßiger Leistung, saubere Linse, Luft an, Platte ein paar Millimeter über dem Tisch. Mehr Leistung oder weitere Durchgänge schmelzen es erneut auf. Breite Öffnungen helfen am meisten: Im Test lösten sich 4 und 5 mm breite Teile viel leichter als 2 mm breite, nachdem die kalte Platte sanft gebogen wurde.',
     'lz.tip.plywood': 'Sperrholz: Ein Durchgang verkohlt die Kante weniger als mehrere langsame. Leim und Äste sind von Platte zu Platte verschieden.',
     'lz.tip.mdf': 'MDF: Ein Durchgang mit guter Absaugung – es raucht stark.',
     'lz.tip.all': 'Dichtes Muster? Die Wärme über die Reihenfolge verteilen (Spalten in 3 Gruppen). Das vorgeschlagene Tempo ist ein Startwert für CO₂-Laser – erst an Resten testen. Leere Felder übernehmen den Vorschlag.',
@@ -4493,11 +4493,12 @@ function cutItems(g) {
 // ---------------------------------------------------------------- laser and cutting time
 // Published single-pass cutting speeds in mm/s for CO₂ lasers of `w` watts at two
 // thicknesses `t` (sources in the README; `pct` = power setting they were made with):
-// acrylic, wood and MDF from the GWEIKE guide ("best speed"), PETG from BRM Lasers.
+// acrylic, wood and MDF from the GWEIKE guide ("best speed"), PETG from BRM Lasers, slowed
+// down by `k` to our own test: 3 mm, 90 W, 65 %, 10 mm/s came out best (the table says 17).
 const LASER_W = [40, 60, 80, 100, 130, 150];
 const LASER_V = {
   pmma:    { w: LASER_W, t: [3, 5], pct: '90', v: [[10, 15, 20, 25, 30, 35], [5, 7, 8, 10, 12, 15]] },
-  petg:    { w: [80, 100, 150, 300], t: [2, 3], pct: '60–80', v: [[27, 30, 41, 82], [16, 18, 24, 49]] },
+  petg:    { w: [80, 100, 150, 300], t: [2, 3], pct: '65', k: 10 / 17, v: [[27, 30, 41, 82], [16, 18, 24, 49]] },
   plywood: { w: LASER_W, t: [3, 5], pct: '90', v: [[4, 12, 18, 22, 28, 33], [0, 8, 10, 18, 22, 28]] },
   mdf:     { w: LASER_W, t: [3, 5], pct: '90', v: [[7, 12, 15, 18, 20, 25], [3.5, 8, 10, 13, 15, 18]] }
 };
@@ -4511,7 +4512,7 @@ const laserKey = p => `${p.material}|${p.thick}|${laser.w}`;
 // between and beyond its two thicknesses. Slower than 3 mm/s chars or melts the edge:
 // more passes instead.
 function laserSuggest(p) {
-  const { w, t: [ta, tb], v: rows, pct } = LASER_V[matOf(p).base], W = laser.w, end = w.length - 1;
+  const { w, t: [ta, tb], v: rows, pct, k = 1 } = LASER_V[matOf(p).base], W = laser.w, end = w.length - 1;
   const at = row => {
     if (W <= w[0]) return row[0] * W / w[0];
     if (W >= w[end]) return row[end] * W / w[end];
@@ -4519,7 +4520,7 @@ function laserSuggest(p) {
     return row[i] + (row[i + 1] - row[i]) * u;
   };
   const va = at(rows[0]), vb = at(rows[1]), ex = vb > 0 ? Math.max(0.5, Math.log(va / vb) / Math.log(tb / ta)) : 1.5;
-  const one = va * Math.pow(ta / Math.max(0.5, p.thick || 3), ex), n = clamp(Math.ceil(3 / one), 1, 10), v = Math.min(200, one * n);
+  const one = k * va * Math.pow(ta / Math.max(0.5, p.thick || 3), ex), n = clamp(Math.ceil(3 / one), 1, 10), v = Math.min(200, one * n);
   return { v: v >= 10 ? Math.round(v) : Math.round(v * 2) / 2 || 0.5, n, pct, pw: pct.split('–').reduce((a, x, i, l) => a + x / l.length, 0) };
 }
 function laserSetting(p) {
