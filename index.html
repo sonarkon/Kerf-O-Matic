@@ -648,6 +648,7 @@ const STR = {
     'lt.missing': 'The tube needs a spider or disc with a hole at the top and one at the bottom.', 'lt.blocks': n => `Part ${n} is in the way of the tube: use a ring there.`, 'lt.narrow': n => `The shade or part ${n} is too narrow for the tube.`,
     'lt.heat': (m, c) => `The tube gets up to 70 °C hot outside. Astera says: do not cover the light and use it only where it is ventilated. Use spiders instead of discs, leave plenty of room around the tube, run it dimmed and check the temperature – ${m} softens from about ${c} °C.`,
     'lt.heatWood': 'The tube gets up to 70 °C hot outside. Astera says: do not cover the light and use it only where it is ventilated. Use spiders instead of discs, leave plenty of room around the tube, run it dimmed and check the temperature.',
+    'lt.plug': 'Both parts are plugged in: their tabs sit in slots in the wall, so neither can fall out. Put the parts in while you roll the shade around them.', 'lt.play': v => `The lower slots are ${v} mm taller above and below the tabs, so the shade can expand when it gets warm.`,
     'lt.bolt': th => `M5 screw: length = ${th} mm material + washer + 4 to 8 mm in the cap. Astera’s own eyebolt reaches in 4 mm; the depth of the thread is not stated, so check that a longer screw does not hit the bottom. Keep the small hole next to the thread free (probably for pressure equalisation). For hanging, Astera asks for a second, independent safety attachment.`,
     'pl.tube': (n, l, d, h, x) => `Light: ${n}, ${l} mm, cap Ø ${d} mm · ${h} · parts ${x} mm apart`,
     'lt.info': (di, d, hole) => `<b>Cylinder</b> inner Ø ${di} mm<br><b>Parts</b> Ø ${d} mm · hole Ø ${hole} mm`,
@@ -902,6 +903,7 @@ const STR = {
     'lt.missing': 'Die Röhre braucht oben und unten je eine Spinne oder eine Scheibe mit Loch.', 'lt.blocks': n => `Teil ${n} ist der Röhre im Weg: dort einen Ring verwenden.`, 'lt.narrow': n => `Der Schirm oder Teil ${n} ist zu eng für die Röhre.`,
     'lt.heat': (m, c) => `Die Röhre wird außen bis zu 70 °C heiß. Astera schreibt: Leuchte nicht abdecken, nur an belüfteten Orten verwenden. Spinnen statt Scheiben nehmen, viel Platz um die Röhre lassen, gedimmt betreiben und die Temperatur prüfen – ${m} wird ab etwa ${c} °C weich.`,
     'lt.heatWood': 'Die Röhre wird außen bis zu 70 °C heiß. Astera schreibt: Leuchte nicht abdecken, nur an belüfteten Orten verwenden. Spinnen statt Scheiben nehmen, viel Platz um die Röhre lassen, gedimmt betreiben und die Temperatur prüfen.',
+    'lt.plug': 'Beide Teile sind eingesteckt: Ihre Zapfen sitzen in Schlitzen in der Wand, so kann keines herausfallen. Die Teile beim Rollen des Schirms einsetzen.', 'lt.play': v => `Die unteren Schlitze sind über und unter den Zapfen je ${v} mm höher, damit sich der Schirm bei Wärme ausdehnen kann.`,
     'lt.bolt': th => `M5-Schraube: Länge = ${th} mm Material + Unterlegscheibe + 4 bis 8 mm in der Kappe. Asteras eigene Ösenschraube ragt 4 mm hinein; die Gewindetiefe ist nicht angegeben, also prüfen, dass eine längere Schraube nicht aufsitzt. Das kleine Loch neben dem Gewinde frei lassen (vermutlich Druckausgleich). Zum Aufhängen verlangt Astera eine zweite, unabhängige Sicherung.`,
     'pl.tube': (n, l, d, h, x) => `Licht: ${n}, ${l} mm, Kappe Ø ${d} mm · ${h} · Teile ${x} mm auseinander`,
     'lt.info': (di, d, hole) => `<b>Zylinder</b> innen Ø ${di} mm<br><b>Teile</b> Ø ${d} mm · Loch Ø ${hole} mm`,
@@ -2385,6 +2387,9 @@ function mountGeometry(p, fix = 'glue') {
 // drawing. The STEP model has Ø 42.4 for the Titan's caps, the newer data sheet 43.4.
 const TUBES = { titan: { L: 1035, D: 43.4, cap: 14 }, helios: { L: 550, D: 43, cap: 14 } }, TUBE_BODY = 40;
 const holdsTube = q => q.kind === 'spider' || q.kind === 'disc';
+// The tube holds both parts at a fixed distance, but a plastic shade grows and shrinks more with
+// the temperature than the tube: room above and below the tabs of the lower part (1.5 mm per metre).
+const tubePlay = (p, part) => part?.auto && part.from === 'bottom' && part.fix === 'through' && p.tubeHold !== 'sleeve' && matOf(p).plastic ? Math.round(p.tubeL * 0.015) / 10 : 0;
 // Where the tube and the two parts holding it go. Screwed on: the inner faces of the parts
 // touch the outer faces of the caps, one tube length apart. Pushed through: each part sits at the
 // middle of its cap. `y`: inner face of the top part, from the top edge of the shade.
@@ -2394,7 +2399,7 @@ function tubeGeo(p) {
   const a = p.mountParts.findIndex(q => q.from === 'top' && holdsTube(q)), b = p.mountParts.findIndex(q => q.from === 'bottom' && holdsTube(q));
   const A = p.mountParts[a], B = p.mountParts[b], tabs = q => q?.fix === 'tabs', room = q => tabs(q) ? 0 : th + (q?.fix === 'through' ? 10 : 5);
   const y = tabs(A) ? 0 : tabs(B) ? H - dist : (H - dist) / 2, both = tabs(A) && tabs(B);
-  const off = [tabs(A) ? 0 : y - th, tabs(B) ? 0 : H - y - dist - th], min = q => tabs(q) ? 0 : q?.fix === 'through' ? p.mountClear / 2 : 0;
+  const off = [tabs(A) ? 0 : y - th, tabs(B) ? 0 : H - y - dist - th], min = q => tabs(q) ? 0 : q?.fix === 'through' ? p.mountClear / 2 + tubePlay(p, { ...q, auto: true }) : 0;
   return { a, b, screw, dist, y, both, off: off.map(v => Math.max(0, +v.toFixed(2))), missing: a < 0 || b < 0, top: screw ? y : y - (th + p.tubeCap) / 2,
     ok: both ? Math.abs(H - dist) < 0.05 : off[0] >= min(A) - 0.005 && off[1] >= min(B) - 0.005, need: +(dist + room(A) + room(B)).toFixed(2) };
 }
@@ -2419,7 +2424,7 @@ function wallSlots(p, W, H) {
   const n = clamp(Math.round(p.tabCount) || 4, 2, 24), c = p.mountClear, hw = (p.tabW + c) / 2, out = [];
   for (const part of p.mountParts) {
     if (!(part.offset > 0) || part.fix !== 'through') continue;
-    const y0 = part.from === 'bottom' ? H - part.offset - p.thick - c / 2 : part.offset - c / 2, y1 = y0 + p.thick + c;
+    const m = c / 2 + tubePlay(p, part), y0 = (part.from === 'bottom' ? H - part.offset - p.thick : part.offset) - m, y1 = y0 + p.thick + 2 * m;
     if (y0 < 0 || y1 > H) continue;
     for (let i = 0; i < n; i++) { const x = W * (i + 0.5) / n; out.push({ x0: x - hw, x1: x + hw, y0, y1 }); }
   }
@@ -5246,6 +5251,10 @@ function renderInfo(p, doc) {
       if (fs.strip) html += stripHtml(fs);
       if (fs.facet) html += `<p class="warn">${esc(t('fi.tabSolid', fs.facet.toFixed(1)))}</p>`;
     } else if (fs.text) html += `<p class="warn">${esc(fs.text)}</p>`;
+    if (tg && holders.length && holders.every(q => q?.fix === 'through')) {
+      const play = tubePlay(p, p.mountParts[tg.b]);
+      html += `<p>${esc(t('lt.plug') + (play ? ' ' + t('lt.play', fmt(play)) : ''))}</p>`;
+    }
     if (tg) html += `<p class="warn">${esc(mat.plastic ? t('lt.heat', mat.name, mat.soft || 80) : t('lt.heatWood'))}</p>` + (tg.screw ? `<p class="warn">${esc(t('lt.bolt', fmt(p.thick)))}</p>` : '');
     else if (mat.plastic) html += `<p class="warn">${esc(t('mt.led', mat.name, mat.soft || 80))}</p>`;
     const plan = doc.mount.diffuser;
@@ -5698,7 +5707,8 @@ for (const id of ['bandList', 'modList', 'partList']) {
 $('addBand').onclick = () => { creative.bands.push(newBand(readParams())); renderCreativeUI(); render(); };
 $('addMod').onclick = () => { creative.mods.push(newMod(readParams())); renderCreativeUI(); render(); };
 // another light: its dimensions, the hole, a part with a hole at both ends and a shade it fits into
-function setLight(type = $('lampType').value) {
+// `plug`: both parts holding the tube get tabs through the wall: nothing to glue, and the lower one cannot fall out
+function setLight(type = $('lampType').value, plug = false) {
   const T = TUBES[type], hold = $('tubeHold').value;
   $('socketHole').value = !T ? 40 : hold === 'screw' ? 5.5 : +(T.D + 0.6).toFixed(1);
   if (T) {
@@ -5707,12 +5717,17 @@ function setLight(type = $('lampType').value) {
       const q = lampParts.find(x => x.from === from && !(x.offset > 0));
       if (q) q.kind = 'spider'; else lampParts.push({ ...newPart(from), kind: 'spider' });
     }
-    const g = tubeGeo(readParams());
-    if (!g.ok) $('boardH').value = g.need;
+    let g = tubeGeo(readParams());
+    if (plug) {
+      for (const i of [g.a, g.b]) if (lampParts[i] && lampParts[i].fix !== 'tabs') lampParts[i].fix = 'through';
+      g = tubeGeo(readParams());
+    }
+    if (!g.ok || (plug && $('boardH').value < g.need)) $('boardH').value = g.need;
   }
   renderCreativeUI(); render();
 }
-for (const id of ['lampType', 'tubeHold']) $(id).addEventListener('change', () => setLight());
+$('tubeHold').addEventListener('change', () => setLight());
+$('lampType').addEventListener('change', () => setLight($('lampType').value, true));
 $('flexInfo').addEventListener('click', e => {
   const h = +e.target.dataset?.seth;
   if (!h) return;
