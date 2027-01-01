@@ -423,7 +423,19 @@
   <details class="sec" open data-modes="mount">
     <summary><span data-i18n="sec.mount"></span></summary>
     <div class="grid2">
-      <label><span data-i18n="mt.hole"></span><input type="number" id="socketHole" value="40" min="5" step="0.5"></label>
+      <label class="span2"><span data-i18n="lt.type"></span><select id="lampType">
+        <option value="e27" data-i18n="lt.e27" selected></option>
+        <option value="titan" data-i18n="lt.titan"></option>
+        <option value="helios" data-i18n="lt.helios"></option>
+      </select></label>
+      <label class="span2" data-tube><span data-i18n="lt.hold"></span><select id="tubeHold">
+        <option value="screw" data-i18n="lt.screw" selected></option>
+        <option value="sleeve" data-i18n="lt.sleeve"></option>
+      </select></label>
+      <label data-tube><span data-i18n="lt.L"></span><input type="number" id="tubeL" value="1035" min="100" step="0.1"></label>
+      <label data-tube><span data-i18n="lt.D"></span><input type="number" id="tubeD" value="43.4" min="10" step="0.1"></label>
+      <label data-tube><span data-i18n="lt.cap"></span><input type="number" id="tubeCap" value="13.1" min="1" step="0.1"></label>
+      <label><span data-i18n="mt.hole" id="holeL"></span><input type="number" id="socketHole" value="40" min="5" step="0.5"></label>
       <label><span data-i18n="mt.ringW"></span><input type="number" id="ringW" value="8" min="2" step="0.5"></label>
       <label><span data-i18n="mt.spokes"></span><input type="number" id="spokes" value="3" min="2" max="8" step="1"></label>
       <label><span data-i18n="mt.spokeW"></span><input type="number" id="spokeW" value="6" min="2" step="0.5"></label>
@@ -434,6 +446,7 @@
       <label data-rim><span data-i18n="mt.rim"></span><input type="number" id="rim" value="4" min="1" step="0.5"></label>
     </div>
     <div class="desc" id="mountDesc"></div>
+    <div class="desc" data-tube data-i18n="lt.src"></div>
     <h3 class="sub" data-i18n="mt.parts"></h3>
     <div class="desc" data-i18n="mt.partsDesc"></div>
     <div id="partList"></div>
@@ -623,7 +636,21 @@ const STR = {
     'project': 'Project name', 'project.ph': 'Project name (optional)',
     'mode.aria': 'Mode', 'mode.pattern': 'Simple', 'mode.creative': 'Creative', 'mode.test': 'Test Pattern', 'mode.mount': 'Lamp',
     'load': 'Load',
-    'sec.mount': 'Pendant lamp (E27)', 'sec.mountInfo': 'Lamp',
+    'lt.type': 'Light inside', 'lt.e27': 'Bulb in an E27 socket', 'lt.titan': 'Astera Titan Tube', 'lt.helios': 'Astera Helios Tube',
+    'lt.hold': 'Tube held by', 'lt.screw': 'M5 screws in the end caps', 'lt.sleeve': 'End caps pushed through the holes',
+    'lt.L': 'Tube length (mm)', 'lt.D': 'End cap Ø (mm)', 'lt.cap': 'End cap length (mm)', 'lt.hole.screw': 'Screw hole Ø (mm)', 'lt.hole.sleeve': 'Hole for the cap Ø (mm)',
+    'lt.desc.screw': 'The top and bottom spider or disc sit on the outside of the end caps, each held by an M5 screw in the thread in the middle of the cap. The app sets their offset, so their inner faces are exactly one tube length apart.',
+    'lt.desc.sleeve': 'The end caps sit in the holes of the top and bottom spider or disc. The app sets their offset, so each part grips the middle of its cap. The holes only centre the tube: it can slide out, so secure it.',
+    'lt.src': 'Length and Ø come from Astera’s data sheets, the cap length is measured in their drawing. Measure your own tube before cutting.',
+    'lt.dist.screw': d => `<b>Between the parts (inner faces)</b> ${d} mm – the tube length`, 'lt.dist.sleeve': (d, c) => `<b>Between the parts (centre to centre)</b> ${d} mm – the middle of both caps, ${c} mm long`,
+    'lt.short': (h, n) => `The tube does not fit: the shade is ${h} mm high, it needs ${n} mm.`, 'lt.exact': (h, n) => `With tabs at both ends the height of the shade sets the distance: it is ${h} mm and has to be ${n} mm.`, 'lt.setH': n => `Set the height to ${n} mm`,
+    'lt.missing': 'The tube needs a spider or disc with a hole at the top and one at the bottom.', 'lt.blocks': n => `Part ${n} is in the way of the tube: use a ring there.`, 'lt.narrow': n => `The shade or part ${n} is too narrow for the tube.`,
+    'lt.heat': (m, c) => `The tube gets up to 70 °C hot outside. Astera says: do not cover the light and use it only where it is ventilated. Use spiders instead of discs, leave plenty of room around the tube, run it dimmed and check the temperature – ${m} softens from about ${c} °C.`,
+    'lt.heatWood': 'The tube gets up to 70 °C hot outside. Astera says: do not cover the light and use it only where it is ventilated. Use spiders instead of discs, leave plenty of room around the tube, run it dimmed and check the temperature.',
+    'lt.bolt': th => `M5 screw: ${th} mm material plus washer plus thread in the cap. Astera does not state the depth of the thread – measure it, the screw must not hit the bottom. For hanging, Astera asks for a second, independent safety attachment.`,
+    'pl.tube': (n, l, d, h, x) => `Light: ${n}, ${l} mm, cap Ø ${d} mm · ${h} · parts ${x} mm apart`,
+    'lt.info': (di, d, hole) => `<b>Cylinder</b> inner Ø ${di} mm<br><b>Parts</b> Ø ${d} mm · hole Ø ${hole} mm`,
+    'sec.mount': 'Lamp parts', 'sec.mountInfo': 'Lamp',
     'mt.top': 'Top part', 'mt.bottom': 'Bottom part', 'mt.spider': 'Spider + socket hole', 'mt.disc': 'Disc + socket hole', 'mt.closed': 'Disc', 'mt.ring': 'Ring', 'mt.none': 'None',
     'mt.hole': 'Socket hole Ø (mm)', 'mt.ringW': 'Ring width (mm)', 'mt.spokes': 'Spokes', 'mt.spokeW': 'Spoke width (mm)', 'mt.hubW': 'Hub width (mm)', 'mt.clear': 'Fit clearance (mm)',
     'mt.fix': 'Attachment at the ends', 'mt.fix.glue': 'Glued in (inside the cylinder)', 'mt.fix.tabs': 'Tabs & slots (parts on the ends)', 'mt.fix.edge': 'Edge interlock (fits the edge slots)',
@@ -862,7 +889,21 @@ const STR = {
     'project': 'Projektname', 'project.ph': 'Projektname (optional)',
     'mode.aria': 'Modus', 'mode.pattern': 'Simple', 'mode.creative': 'Creative', 'mode.test': 'Test Pattern', 'mode.mount': 'Lamp',
     'load': 'Laden',
-    'sec.mount': 'Pendelleuchte (E27)', 'sec.mountInfo': 'Leuchte',
+    'lt.type': 'Licht im Inneren', 'lt.e27': 'Glühbirne in E27-Fassung', 'lt.titan': 'Astera Titan Tube', 'lt.helios': 'Astera Helios Tube',
+    'lt.hold': 'Röhre gehalten durch', 'lt.screw': 'M5-Schrauben in den Endkappen', 'lt.sleeve': 'Endkappen durch die Löcher gesteckt',
+    'lt.L': 'Röhrenlänge (mm)', 'lt.D': 'Endkappe Ø (mm)', 'lt.cap': 'Länge Endkappe (mm)', 'lt.hole.screw': 'Schraubenloch Ø (mm)', 'lt.hole.sleeve': 'Loch für die Kappe Ø (mm)',
+    'lt.desc.screw': 'Spinne oder Scheibe oben und unten sitzen außen auf den Endkappen, jeweils mit einer M5-Schraube im Gewinde in der Mitte der Kappe. Die App setzt ihren Abstand zum Rand so, dass die Innenflächen genau eine Röhrenlänge auseinanderliegen.',
+    'lt.desc.sleeve': 'Die Endkappen sitzen in den Löchern von Spinne oder Scheibe oben und unten. Die App setzt ihren Abstand zum Rand so, dass jedes Teil die Mitte seiner Kappe fasst. Die Löcher zentrieren die Röhre nur: Sie kann herausrutschen, also sichern.',
+    'lt.src': 'Länge und Ø stammen aus den Datenblättern von Astera, die Kappenlänge ist aus der Zeichnung abgemessen. Vor dem Schneiden an der eigenen Röhre nachmessen.',
+    'lt.dist.screw': d => `<b>Zwischen den Teilen (Innenflächen)</b> ${d} mm – die Röhrenlänge`, 'lt.dist.sleeve': (d, c) => `<b>Zwischen den Teilen (Mitte zu Mitte)</b> ${d} mm – die Mitte beider Kappen, je ${c} mm lang`,
+    'lt.short': (h, n) => `Die Röhre passt nicht: Der Schirm ist ${h} mm hoch, nötig sind ${n} mm.`, 'lt.exact': (h, n) => `Mit Zapfen an beiden Enden bestimmt die Höhe des Schirms den Abstand: Sie ist ${h} mm und muss ${n} mm sein.`, 'lt.setH': n => `Höhe auf ${n} mm setzen`,
+    'lt.missing': 'Die Röhre braucht oben und unten je eine Spinne oder eine Scheibe mit Loch.', 'lt.blocks': n => `Teil ${n} ist der Röhre im Weg: dort einen Ring verwenden.`, 'lt.narrow': n => `Der Schirm oder Teil ${n} ist zu eng für die Röhre.`,
+    'lt.heat': (m, c) => `Die Röhre wird außen bis zu 70 °C heiß. Astera schreibt: Leuchte nicht abdecken, nur an belüfteten Orten verwenden. Spinnen statt Scheiben nehmen, viel Platz um die Röhre lassen, gedimmt betreiben und die Temperatur prüfen – ${m} wird ab etwa ${c} °C weich.`,
+    'lt.heatWood': 'Die Röhre wird außen bis zu 70 °C heiß. Astera schreibt: Leuchte nicht abdecken, nur an belüfteten Orten verwenden. Spinnen statt Scheiben nehmen, viel Platz um die Röhre lassen, gedimmt betreiben und die Temperatur prüfen.',
+    'lt.bolt': th => `M5-Schraube: ${th} mm Material plus Unterlegscheibe plus Gewinde in der Kappe. Die Gewindetiefe gibt Astera nicht an – nachmessen, die Schraube darf nicht aufsitzen. Zum Aufhängen verlangt Astera eine zweite, unabhängige Sicherung.`,
+    'pl.tube': (n, l, d, h, x) => `Licht: ${n}, ${l} mm, Kappe Ø ${d} mm · ${h} · Teile ${x} mm auseinander`,
+    'lt.info': (di, d, hole) => `<b>Zylinder</b> innen Ø ${di} mm<br><b>Teile</b> Ø ${d} mm · Loch Ø ${hole} mm`,
+    'sec.mount': 'Leuchtenteile', 'sec.mountInfo': 'Leuchte',
     'mt.top': 'Oberes Teil', 'mt.bottom': 'Unteres Teil', 'mt.spider': 'Spinne + Fassungsloch', 'mt.disc': 'Scheibe + Fassungsloch', 'mt.closed': 'Scheibe', 'mt.ring': 'Ring', 'mt.none': 'Keins',
     'mt.hole': 'Fassungsloch Ø (mm)', 'mt.ringW': 'Ringbreite (mm)', 'mt.spokes': 'Speichen', 'mt.spokeW': 'Speichenbreite (mm)', 'mt.hubW': 'Nabenbreite (mm)', 'mt.clear': 'Spiel (mm)',
     'mt.fix': 'Befestigung an den Enden', 'mt.fix.glue': 'Eingeklebt (innen im Zylinder)', 'mt.fix.tabs': 'Zapfen & Schlitze (Teile auf den Enden)', 'mt.fix.edge': 'Randverzahnung (passt in die Randschlitze)',
@@ -1270,8 +1311,8 @@ function newMod(p) {
 // ---------------------------------------------------------------- params
 const NUM = ['spreadBal', 'boardW', 'boardH', 'thick', 'slotH', 'slotW', 'gapY', 'gapX', 'offset', 'kerf', 'jointSize', 'diffW', 'diffGap', 'diffOverlap',
              'socketHole', 'ringW', 'spokes', 'spokeW', 'hubW', 'mountClear', 'tabCount', 'tabW', 'rim',
-             'marginX', 'copies', 'testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testVa', 'testVb', 'testPa', 'testPb', 'testPn'];
-const SEL = ['material', 'diaRef', 'shape', 'offsetMode', 'order', 'testParam', 'testKind', 'joint'];
+             'marginX', 'copies', 'testFrom', 'testTo', 'testCount', 'testW', 'testH', 'testVa', 'testVb', 'testPa', 'testPb', 'testPn', 'tubeL', 'tubeD', 'tubeCap'];
+const SEL = ['material', 'diaRef', 'shape', 'offsetMode', 'order', 'testParam', 'testKind', 'joint', 'lampType', 'tubeHold'];
 const CHK = ['seamless', 'openEdges', 'border', 'rotate', 'paramVisible', 'lampTabs', 'mountMarks', 'partMarks', 'diffuser', 'diffCut', 'nest', 'testLaser'];
 const MODES = ['pattern', 'creative', 'mount', 'test'];
 // the cylinder the mount mode builds parts for comes from the last Simple/Creative design
@@ -1289,7 +1330,7 @@ function readParams() {
   p.spokes = clamp(Math.round(p.spokes), 2, 8);
   p.testCount = clamp(Math.round(p.testCount), 1, 30);
   p.creative = JSON.parse(JSON.stringify(creative));
-  p.mountParts = JSON.parse(JSON.stringify(lampParts));
+  placeTube(p);
   return p;
 }
 function writeParams(p) {
@@ -2335,6 +2376,31 @@ function mountGeometry(p, fix = 'glue') {
   const rh = p.socketHole / 2, ri = (tabs || edge ? rm - p.thick / 2 : ro) - p.ringW, rhub = rh + p.hubW;
   return { di, rm, ro, rh, ri, rhub, tabs, edge, fix, ok: ro > 0 && rh > 0.5 && ri > rhub + 1 && p.spokeW / 2 < rhub };
 }
+// Astera tubes: length over all, Ø and length of the metal end caps (the body is Ø 40), and
+// an M5 thread in the middle of each cap. Length and Ø: data sheets FP1 V3 / FP2 V3; the
+// cap length is not dimensioned there, it was measured in the drawing.
+const TUBES = { titan: { L: 1035, D: 43.4, cap: 13.1 }, helios: { L: 550, D: 43, cap: 14 } }, TUBE_BODY = 40;
+const holdsTube = q => q.kind === 'spider' || q.kind === 'disc';
+// Where the tube and the two parts holding it go. Screwed on: the inner faces of the parts
+// touch the outer faces of the caps, one tube length apart. Pushed through: each part sits at the
+// middle of its cap. `y`: inner face of the top part, from the top edge of the shade.
+function tubeGeo(p) {
+  if (!TUBES[p.lampType] || !Array.isArray(p.mountParts)) return null;
+  const H = p.boardH, th = p.thick, screw = p.tubeHold !== 'sleeve', dist = screw ? p.tubeL : p.tubeL - p.tubeCap - th;
+  const a = p.mountParts.findIndex(q => q.from === 'top' && holdsTube(q)), b = p.mountParts.findIndex(q => q.from === 'bottom' && holdsTube(q));
+  const A = p.mountParts[a], B = p.mountParts[b], tabs = q => q?.fix === 'tabs', room = q => tabs(q) ? 0 : th + (q?.fix === 'through' ? 10 : 5);
+  const y = tabs(A) ? 0 : tabs(B) ? H - dist : (H - dist) / 2, both = tabs(A) && tabs(B);
+  const off = [tabs(A) ? 0 : y - th, tabs(B) ? 0 : H - y - dist - th], min = q => tabs(q) ? 0 : q?.fix === 'through' ? p.mountClear / 2 : 0;
+  return { a, b, screw, dist, y, both, off: off.map(v => Math.max(0, +v.toFixed(2))), missing: a < 0 || b < 0, top: screw ? y : y - (th + p.tubeCap) / 2,
+    ok: both ? Math.abs(H - dist) < 0.05 : off[0] >= min(A) - 0.005 && off[1] >= min(B) - 0.005, need: +(dist + room(A) + room(B)).toFixed(2) };
+}
+// The offsets of those two parts follow from the tube; the cards show them
+function placeTube(p) {
+  for (const q of lampParts) { delete q.auto; if (TUBES[p.lampType] && holdsTube(q) && q.fix === 'edge') q.fix = 'glue'; }
+  p.mountParts = JSON.parse(JSON.stringify(lampParts));
+  const g = tubeGeo(p);
+  if (g) [g.a, g.b].forEach((i, k) => { if (i >= 0) for (const q of [lampParts[i], p.mountParts[i]]) { q.offset = g.off[k]; q.auto = true; } });
+}
 // A part at the very end uses the attachment chosen for the ends; a part moved
 // inward sits inside the tube: glued in, or with tabs through slots in the wall.
 const END_FIX = ['glue', 'tabs', 'edge'], INNER_FIX = ['glue', 'through', 'fingers'];
@@ -2770,6 +2836,8 @@ function paramLines(p, doc, bendPct = view3d.bend) {
     L.push(t('pl.mountCyl', fmt(+g.di.toFixed(2)), fmt(p.thick), matOf(p).name));
     for (const prt of doc.mount.parts) L.push(t('pl.mountPart', `${prt.n} ${t('mt.from.' + prt.pos)}${prt.offset ? ` +${fmt(prt.offset)} mm` : ''}`,
       `${t('mt.' + prt.kind)} (${t('mt.pf.' + prt.fix)})`, fmt(+(2 * prt.ro).toFixed(2))));
+    const tg = tubeGeo(p);
+    if (tg) L.push(t('pl.tube', t('lt.' + p.lampType), fmt(p.tubeL), fmt(p.tubeD), t('lt.' + p.tubeHold), fmt(+tg.dist.toFixed(2))));
     L.push(t('pl.mountDims', fmt(p.socketHole), fmt(p.ringW), p.spokes, fmt(p.spokeW), fmt(p.hubW), fmt(p.mountClear)));
     const dp = doc.mount.diffuser;
     if (dp && dp.ok) L.push(t('pl.diff', fmt(p.diffW), fmt(p.diffGap), dp.sections.map(sct => `${fmt(+sct.w.toFixed(1))} × ${fmt(+sct.h.toFixed(1))}`).join(', ')));
@@ -2840,7 +2908,7 @@ function fileName(p, doc) {
   if (p.mode === 'mount') {
     const proj = slug(p.project || ''), g = doc.mount.g;
     const parts = ['kerflamp', matTag(p), `D${fmt(+g.di.toFixed(1))}x${fmt(p.thick)}mm`,
-      ...doc.mount.parts.map(q => `${q.pos[0]}${q.offset ? fmt(q.offset) : ''}-${q.kind}${q.fix === 'glue' ? '' : '-' + q.fix}`), `hole${fmt(p.socketHole)}`];
+      ...doc.mount.parts.map(q => `${q.pos[0]}${q.offset ? fmt(q.offset) : ''}-${q.kind}${q.fix === 'glue' ? '' : '-' + q.fix}`), `hole${fmt(p.socketHole)}`, ...(TUBES[p.lampType] ? [`${p.lampType}-${p.tubeHold}`] : [])];
     if (doc.mount.parts.some(q => q.fix === 'tabs' || q.fix === 'through')) parts.push(`tabs${clamp(Math.round(p.tabCount), 2, 24)}x${fmt(p.tabW)}`);
     if (doc.mount.parts.some(q => q.fix === 'edge')) parts.push('edge');
     if (p.diffuser) parts.push(`diff${fmt(p.diffW)}`);
@@ -3229,7 +3297,8 @@ function renderCreativeUI() {
 }
 
 // at the end: glued, tabs & slots, edge interlock; with an offset: glued, tabs through the wall, fingers
-const fixOptions = q => (q.offset > 0 ? INNER_FIX : END_FIX).map(k => opt(k, t('mt.pf.' + k), partFix({}, q))).join('');
+const fixOptions = q => (q.auto ? [...INNER_FIX, 'tabs'] : q.offset > 0 ? INNER_FIX : END_FIX).map(k => opt(k, t('mt.pf.' + k), q.auto ? q.fix : partFix({}, q))).join('');
+let partsSig = '';
 function renderPartsUI() {
   const kinds = cur => PART_KINDS.map(k => opt(k, t('mt.' + k), cur)).join('');
   $('partList').innerHTML = lampParts.map((q, i, all) => {
@@ -3239,7 +3308,7 @@ function renderPartsUI() {
     return `<div class="card">${head}<div class="grid2">` +
       `<label>${esc(t('mt.kind'))}<select data-list="parts" data-i="${i}" data-k="kind">${kinds(q.kind)}</select></label>` +
       `<label>${esc(t('mt.side'))}<select data-list="parts" data-i="${i}" data-k="from">${opt('top', t('mt.from.top'), q.from)}${opt('bottom', t('mt.from.bottom'), q.from)}</select></label>` +
-      numField('parts', i, 'offset', t('mt.offset'), q.offset, 'min="0" step="1"') +
+      numField('parts', i, 'offset', t('mt.offset'), q.offset, `min="0" step="1"${q.auto ? ' disabled' : ''}`) +
       `<label>${esc(t('mt.pfix'))}<select data-list="parts" data-i="${i}" data-k="fix">${fixOptions(q)}</select></label>` +
       `</div></div>`;
   }).join('');
@@ -3553,7 +3622,14 @@ function render() {
   document.querySelectorAll('[data-diff]').forEach(el => { el.hidden = !p.diffuser; });
   document.querySelectorAll('[data-tabs]').forEach(el => { el.hidden = !anyTabs; });
   document.querySelectorAll('[data-rim]').forEach(el => { el.hidden = !fixes.some(x => x === 'tabs' || x === 'edge'); });
-  $('mountDesc').textContent = t('mt.desc');
+  const tube = TUBES[p.lampType] ? p.tubeHold : null;
+  document.querySelectorAll('[data-tube]').forEach(el => { el.hidden = !tube; });
+  $('tubeCap').closest('label').hidden = tube !== 'sleeve';
+  $('holeL').textContent = t(tube ? 'lt.hole.' + tube : 'mt.hole');
+  $('mountDesc').textContent = t(tube ? 'lt.desc.' + tube : 'mt.desc');
+  // the cards follow when the tube moves its parts
+  const sig = JSON.stringify(lampParts.map(q => [q.auto, q.auto && q.offset, q.kind, q.from]));
+  if (sig !== partsSig) { partsSig = sig; if (!$('partList').contains(document.activeElement) || lampParts.some(q => q.auto)) renderPartsUI(); }
   $('jointDesc').textContent = p.joint === 'none' ? '' : p.joint === 'pattern' && !p.seamless ? t('joint.pattern.off')
     : t('joint.' + p.joint + '.d') + (p.border ? '' : t('joint.border'));
   $('testTo').disabled = p.testCount === 1;
@@ -3966,14 +4042,14 @@ function drawingSvg(p, doc, url) {
     three.drawMat = new THREE.MeshStandardMaterial({ color: 0xece6dc, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     three.edgeMat = new THREE.LineBasicMaterial({ color: 0x2a2622 });
   }
-  const meshes = [...three.parts.map(q => q.mesh), ...three.mountGroup.children.filter(m => m.geometry.type !== 'CylinderGeometry')];
+  const meshes = [...three.parts.map(q => q.mesh), ...three.mountGroup.children.filter(m => m.userData.tube || m.geometry.type !== 'CylinderGeometry')];
   const saved = meshes.map(m => m.material), edges = [];
   for (const m of meshes) {
     m.material = three.drawMat;
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), three.edgeMat);
     m.add(e); edges.push(e);
   }
-  const diffs = three.mountGroup.children.filter(m => m.geometry.type === 'CylinderGeometry');
+  const diffs = three.mountGroup.children.filter(m => !m.userData.tube && m.geometry.type === 'CylinderGeometry');
   for (const d of diffs) d.visible = false;
   const parts = doc.mount.parts, rOut = R + th / 2, rIn = R - th / 2;
   const rMax = Math.max(rOut, ...parts.map(q => q.fix === 'through' || (q.fingers && q.fingers.length) ? rOut : q.ro));
@@ -4116,9 +4192,15 @@ function drawingSvg(p, doc, url) {
     return q.pos === 'top' ? [H / 2 - o, H / 2 - o - th] : [-H / 2 + o + th, -H / 2 + o]; };
   let hid = '';
   for (const q of parts) { const r = q.fix === 'through' ? rOut : Math.min(q.ro, rMax); for (const y of sideFace(q)) hid += `M${f(SX(-r))},${f(SY(y))} H${f(SX(r))} `; }
+  const tg = tubeGeo(p);
+  if (tg) {   // the tube with its end caps
+    const box = (r, y0, y1) => `M${f(SX(-r))},${f(SY(y0))} H${f(SX(r))} V${f(SY(y1))} H${f(SX(-r))} Z `, y0 = H / 2 - tg.top, y1 = y0 - p.tubeL;
+    hid += box(p.tubeD / 2, y0, y0 - p.tubeCap) + box(TUBE_BODY / 2, y0 - p.tubeCap, y1 + p.tubeCap) + box(p.tubeD / 2, y1 + p.tubeCap, y1);
+  }
   if (hid) out.push(`<path d="${hid}" stroke="${ink}" stroke-width="0.9" stroke-dasharray="6 4" fill="none"/>`);
   out.push(dim(SX(-rOut), SY(yBot), SX(rOut), SY(yBot), 40, `Ø ${num(2 * rOut)} mm`, true));
   out.push(dim(SX(rMax), SY(H / 2), SX(rMax), SY(-H / 2), 44, `${num(H)} mm`, false));
+  if (tg && tg.ok && !tg.missing) out.push(dim(SX(rMax), SY(H / 2 - tg.top), SX(rMax), SY(H / 2 - tg.top - p.tubeL), 78, `${t('lt.' + p.lampType)} ${num(p.tubeL)} mm`, false));
   let lane = 0;
   for (const q of parts) {
     const o = q.offset || 0;
@@ -4253,7 +4335,7 @@ function drawingSvg(p, doc, url) {
     }
     return lines.length > maxLines ? null : lines;
   };
-  const title = p.project || t('dr.title');
+  const title = p.project || (TUBES[p.lampType] ? t('lt.' + p.lampType) : t('dr.title'));
   let tSize = 20, tLines = wrap(title, 20, 2);
   if (!tLines) { tSize = 16; tLines = wrap(title, 16, 3); }
   if (!tLines) { tLines = wrap(title, 16, 99).slice(0, 3); tLines[2] = tLines[2].slice(0, -1) + '…'; }
@@ -4771,6 +4853,20 @@ function buildMountParts(p, doc) {
     mesh.userData.dir = prt.pos === 'top' ? 1 : -1; mesh.userData.y0 = y0;
     three.mountGroup.add(mesh);
   }
+  // the light tube: body and two metal end caps
+  const tg = tubeGeo(p);
+  if (tg) {
+    if (!three.tubeMat) { three.tubeMat = new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.5, emissive: 0xffe2b8 }); three.capMat = new THREE.MeshStandardMaterial({ color: 0xa9adb2, roughness: 0.35, metalness: 0.6 }); }
+    three.tubeMat.emissiveIntensity = view3d.overlay === 'light' ? 0.9 : 0;
+    const top = H / 2 - tg.top, add = (r, len, yTop, m) => {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 64), m);
+      mesh.position.set(0, yTop - len / 2, -R); Object.assign(mesh.userData, { dir: 0, base: mesh.position.y, tube: true });
+      three.mountGroup.add(mesh);
+    };
+    add(p.tubeD / 2, p.tubeCap, top, three.capMat);
+    add(TUBE_BODY / 2, p.tubeL - 2 * p.tubeCap, top - p.tubeCap, three.tubeMat);
+    add(p.tubeD / 2, p.tubeCap, top - p.tubeL + p.tubeCap, three.capMat);
+  }
   // the diffuser sections: thin translucent cylinders (they stay in place when exploding)
   const plan = doc.mount.diffuser;
   if (plan && plan.ok) for (const sct of plan.sections) {
@@ -4842,7 +4938,7 @@ function apply3dScene(p, doc, refit) {
   three.hemi.intensity = lampOn ? 0.22 : 0.9;
   three.dir.intensity = lampOn ? 0.08 : 0.6;
   three.lamp.intensity = lampOn ? 2.4 : 0;
-  three.lamp.position.set(0, mount ? H / 2 - Math.min(70, H * 0.4) : 0, axisZ);
+  three.lamp.position.set(0, mount && !TUBES[p.lampType] ? H / 2 - Math.min(70, H * 0.4) : 0, axisZ);
   // explode: lift the top part and lower the bottom part (up to half the cylinder height each)
   if (three.mountGroup) for (const m of three.mountGroup.children) m.position.y = (m.userData.base || 0) + m.userData.dir * view3d.explode / 100 * H / 2;
   three.glow.mesh.visible = lampOn && !!three.glowMat.map;
@@ -5017,7 +5113,7 @@ function adjustPattern() {
   if (Array.isArray(p.mountParts) && lampOnShade(p)) {
     const stepY = p.slotH + p.gapY, with_ = (q, i, o) => ({ ...q, mountParts: q.mountParts.map((x, j) => j === i ? { ...x, offset: o } : x) });
     p.mountParts.forEach((part, i) => {
-      if (!(part.offset > 0) || part.fix !== 'through') return;
+      if (part.auto || !(part.offset > 0) || part.fix !== 'through') return;
       let bestO = part.offset, bestE = fitSummary(p).eps ?? Infinity;
       for (let d = -stepY / 2; d <= stepY / 2 + 1e-9; d += 1) {
         const o = +(part.offset + d).toFixed(1);
@@ -5100,7 +5196,21 @@ function renderInfo(p, doc) {
   $('flexHead').textContent = t(p.mode === 'mount' ? 'sec.mountInfo' : p.mode === 'test' && p.testKind === 'laser' ? 'tl.head' : 'sec.flex');
   if (p.mode === 'mount') {
     const g = doc.mount.g, notes = [];
-    let html = `<p style="margin:0">${t('mt.info', g.di.toFixed(1), (2 * g.ro).toFixed(1), fmt(p.socketHole))}</p>`;
+    const tg = tubeGeo(p), face = q => q.fix === 'tabs' ? 0 : q.offset + p.thick, holders = tg && !tg.missing ? [tg.a, tg.b].map(i => doc.mount.parts.find(q => q.n === i + 1)) : [];
+    let html = `<p style="margin:0">${t(tg ? 'lt.info' : 'mt.info', g.di.toFixed(1), (2 * g.ro).toFixed(1), fmt(p.socketHole))}</p>`;
+    if (tg) {
+      if (tg.missing) html += `<p class="bad">${esc(t('lt.missing'))}</p>`;
+      else if (!tg.ok) html += `<p class="bad">${esc(t(tg.both ? 'lt.exact' : 'lt.short', fmt(p.boardH), fmt(tg.need)))} <a href="#" data-seth="${tg.need}">${esc(t('lt.setH', fmt(tg.need)))}</a></p>`;
+      else if (holders[0] && holders[1]) {
+        const dist = doc.shell.h - face(holders[0]) - face(holders[1]);   // from the parts as they are built
+        html += `<p class="ok">${tg.screw ? t('lt.dist.screw', fmt(+dist.toFixed(2))) : t('lt.dist.sleeve', fmt(+(dist + p.thick).toFixed(2)), fmt(p.tubeCap))}</p>`;
+      }
+      // other parts the tube has to pass
+      for (const q of doc.mount.parts) if (!holders.includes(q)) {
+        if (q.kind !== 'ring' && !(q.kind !== 'closed' && p.socketHole > p.tubeD)) html += `<p class="bad">${esc(t('lt.blocks', q.n))}</p>`;
+        else if (q.kind === 'ring' && 2 * mountGeometry(p, q.fix).ri < p.tubeD + 0.5) html += `<p class="bad">${esc(t('lt.narrow', q.n))}</p>`;
+      }
+    }
     // smallest inner Ø that fits ring + hub + hole (+1 mm between them), for glued-in parts
     const dNeed = Math.ceil(2 * (p.socketHole / 2 + p.hubW + 1 + p.ringW) + p.mountClear);
     if (doc.mount.parts.some(q => q.kind === 'spider' || q.kind === 'disc') && !g.ok) html += `<p class="bad">${esc(t('mt.bad', dNeed))}</p>`;
@@ -5128,7 +5238,8 @@ function renderInfo(p, doc) {
       if (fs.strip) html += stripHtml(fs);
       if (fs.facet) html += `<p class="warn">${esc(t('fi.tabSolid', fs.facet.toFixed(1)))}</p>`;
     } else if (fs.text) html += `<p class="warn">${esc(fs.text)}</p>`;
-    if (mat.plastic) html += `<p class="warn">${esc(t('mt.led', mat.name, mat.soft || 80))}</p>`;
+    if (tg) html += `<p class="warn">${esc(mat.plastic ? t('lt.heat', mat.name, mat.soft || 80) : t('lt.heatWood'))}</p>` + (tg.screw ? `<p class="warn">${esc(t('lt.bolt', fmt(p.thick)))}</p>` : '');
+    else if (mat.plastic) html += `<p class="warn">${esc(t('mt.led', mat.name, mat.soft || 80))}</p>`;
     const plan = doc.mount.diffuser;
     if (plan) {
       if (!plan.ok) html += `<p class="warn">${esc(t('df.few'))}</p>`;
@@ -5570,6 +5681,27 @@ for (const id of ['bandList', 'modList', 'partList']) {
 }
 $('addBand').onclick = () => { creative.bands.push(newBand(readParams())); renderCreativeUI(); render(); };
 $('addMod').onclick = () => { creative.mods.push(newMod(readParams())); renderCreativeUI(); render(); };
+// another light: its dimensions, the hole, a part with a hole at both ends and a shade it fits into
+function setLight(type = $('lampType').value) {
+  const T = TUBES[type], hold = $('tubeHold').value;
+  $('socketHole').value = !T ? 40 : hold === 'screw' ? 5.5 : +(T.D + 0.6).toFixed(1);
+  if (T) {
+    for (const [id, k] of [['tubeL', 'L'], ['tubeD', 'D'], ['tubeCap', 'cap']]) $(id).value = T[k];
+    for (const from of ['top', 'bottom']) if (!lampParts.some(q => q.from === from && holdsTube(q))) {
+      const q = lampParts.find(x => x.from === from && !(x.offset > 0));
+      if (q) q.kind = 'spider'; else lampParts.push({ ...newPart(from), kind: 'spider' });
+    }
+    const g = tubeGeo(readParams());
+    if (!g.ok) $('boardH').value = g.need;
+  }
+  renderCreativeUI(); render();
+}
+for (const id of ['lampType', 'tubeHold']) $(id).addEventListener('change', () => setLight());
+$('flexInfo').addEventListener('click', e => {
+  const h = +e.target.dataset?.seth;
+  if (!h) return;
+  e.preventDefault(); $('boardH').value = h; renderCreativeUI(); render();
+});
 $('addPart').onclick = () => {
   // a new part goes between the others: from the top, a third of the way down
   lampParts.push({ ...newPart('top'), kind: 'ring', offset: Math.round(readParams().boardH / 3) });
